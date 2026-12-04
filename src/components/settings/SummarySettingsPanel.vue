@@ -17,7 +17,7 @@ const change = (period, field, value) => emit('update-schedule', { period, field
 <template>
   <form class="feature-panel feature-form settings-backup-panel" aria-label="Resúmenes de gastos por Telegram" :aria-busy="saving || Boolean(sending)" @submit.prevent="emit('save')">
     <div class="feature-panel-heading">
-      <div><p class="eyebrow">TUS GASTOS, DE UN VISTAZO</p><h2>Resúmenes de gastos</h2></div>
+      <div><h2>Resúmenes de gastos</h2></div>
       <PhChartBar aria-hidden="true" :size="26" />
     </div>
     <p class="feature-hint settings-intro">

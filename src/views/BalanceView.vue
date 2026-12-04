@@ -21,9 +21,7 @@ const {
 <template>
   <section class="page-heading">
     <div>
-      <p class="eyebrow">
-        {{ group?.name || 'MI GRUPO' }}
-      </p><h1>Balance</h1><p>Desglose de los gastos que has adelantado y los que te corresponden.</p>
+      <h1>Balance</h1><p>Desglose de los gastos que has adelantado y los que te corresponden.</p>
     </div>
     <button type="button" class="ghost" @click="router.push({ name: 'expenses' })">
       <PhArrowLeft aria-hidden="true" :size="17" /> Volver a movimientos
@@ -38,9 +36,7 @@ const {
     <article class="chart-card balance-breakdown-card">
       <div class="card-title">
         <div>
-          <p class="eyebrow">
-            TE DEBEN
-          </p><h2>{{ money(balanceSummary.owedToYou) }}</h2>
+          <h3>Te deben</h3><h2>{{ money(balanceSummary.owedToYou) }}</h2>
         </div>
       </div>
       <div v-if="balanceBreakdown.owedToYou.length" class="balance-entry-list">
@@ -63,9 +59,7 @@ const {
     <article class="chart-card balance-breakdown-card">
       <div class="card-title">
         <div>
-          <p class="eyebrow">
-            DEBES
-          </p><h2>{{ money(balanceSummary.youOwe) }}</h2>
+          <h3>Debes</h3><h2>{{ money(balanceSummary.youOwe) }}</h2>
         </div>
       </div>
       <div v-if="balanceBreakdown.youOwe.length" class="balance-entry-list">
@@ -89,9 +83,7 @@ const {
   <section v-if="settlements.length" class="chart-card settlement-history">
     <div class="card-title">
       <div>
-        <p class="eyebrow">
-          HISTORIAL
-        </p><h2>Pagos registrados</h2>
+        <h2>Pagos registrados</h2>
       </div>
     </div>
     <div class="settlement-history-list">

@@ -4,7 +4,7 @@ import { sumMoney } from '../domain/money.js'
 import { recentMonthRange } from '../domain/dates.js'
 import ExpenseCard from '../components/expenses/ExpenseCard.vue'
 import { useGastotecaContext } from '../composables/gastotecaContext.js'
-import { PhFunnel, PhCaretDown, PhReceipt, PhPlus } from '@phosphor-icons/vue'
+import { PhFunnel, PhReceipt, PhPlus } from '@phosphor-icons/vue'
 
 const {
   router,
@@ -26,7 +26,7 @@ const {
   memberLabel,
   establishmentIcon,
   money,
-  
+
   clearFilters,
   openExpense,
 } = useGastotecaContext()
@@ -91,17 +91,22 @@ const lastMonthExpenses = computed(() => {
     </div>
   </section>
 
-  <section class="filter-accordion">
-    <button class="filter-toggle"
+  <div class="expense-list-heading">
+    <h1>Movimientos</h1><span aria-hidden="true">{{ filteredSyncedExpenses.length }}</span>
+    <button class="filter-toggle expense-filter-toggle"
             type="button"
             :aria-expanded="filtersOpen"
+            :aria-label="filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'"
+            :title="filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'"
             aria-controls="expense-filters"
             @click="filtersOpen = !filtersOpen"
     >
-      <span><PhFunnel aria-hidden="true" :size="18" /> Filtros <b v-if="activeFilterCount">{{ activeFilterCount }}</b></span>
-      <PhCaretDown aria-hidden="true" :size="18" :class="{ rotated: filtersOpen }" />
+      <PhFunnel aria-hidden="true" :size="20" />
+      <b v-if="activeFilterCount" class="expense-filter-count">{{ activeFilterCount }}</b>
     </button>
-    <div v-if="filtersOpen" id="expense-filters" class="filter-content">
+  </div>
+  <section v-show="filtersOpen" id="expense-filters" class="filter-accordion expense-filter-panel">
+    <div class="filter-content">
       <div class="filters">
         <label class="filter-field search-field" for="expense-search">
           <span>Buscar movimientos</span>
@@ -127,10 +132,6 @@ const lastMonthExpenses = computed(() => {
       </button>
     </div>
   </section>
-
-  <div class="expense-list-heading">
-    <h1>Movimientos</h1><span aria-hidden="true">{{ filteredSyncedExpenses.length }}</span>
-  </div>
   <p v-if="newExpensesCount" class="new-expense-notice" role="status">{{ newExpensesMessage }}</p>
   <section v-if="filteredSyncedExpenses.length" class="expense-list" aria-label="Lista de movimientos">
     <ExpenseCard
@@ -154,7 +155,7 @@ const lastMonthExpenses = computed(() => {
     </div>
   </section>
   <section v-else-if="!pendingExpenses.length || activeFilterCount" class="empty-state">
-    <PhReceipt aria-hidden="true" :size="40" /><h2>{{ expenses.length ? 'No hay resultados' : 'Tu primer gasto empieza aquí' }}</h2><p>{{ expenses.length ? 'Prueba a cambiar los filtros.' : 'Pulsa el botón + para añadir una compra, una factura o una cena.' }}</p>
+    <PhReceipt aria-hidden="true" :size="40" /><h2>{{ expenses.length ? 'No hay resultados' : 'Tu primer gasto empieza aquí' }}</h2><p>{{ expenses.length ? 'Prueba a cambiar los filtros.' : 'Añade una compra, una factura o una cena para empezar.' }}</p>
     <button type="button" class="primary" @click="expenses.length ? clearFilters() : openExpense()">{{ expenses.length ? 'Limpiar filtros' : 'Añadir el primer movimiento' }}</button>
   </section>
   <button class="floating-add"

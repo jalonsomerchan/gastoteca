@@ -21,9 +21,8 @@ const {
     <section class="modal settlement-modal"
     >
       <header>
-        <p class="eyebrow modal-title" id="settlement-title" tabindex="-1" data-initial-focus>
-          Registrar un pago
-        </p><button class="icon-button" aria-label="Cerrar diálogo" :disabled="saving" @click="settlementTarget = null">
+        <h2 class="modal-title" id="settlement-title" tabindex="-1" data-initial-focus>Registrar un pago</h2>
+        <button class="icon-button" aria-label="Cerrar diálogo" :disabled="saving" @click="settlementTarget = null">
           <PhX aria-hidden="true" :size="22" />
         </button>
       </header>

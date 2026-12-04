@@ -9,7 +9,7 @@ import BaseDialog from './BaseDialog.vue'
 import { normalizeName } from '../../utils/formatters.js'
 import { syncTypedOption } from '../../utils/selects.js'
 import { useGastotecaContext } from '../../composables/gastotecaContext.js'
-import { PhX, PhClockCounterClockwise, PhCheck, PhArrowDown, PhArrowUp, PhLightning, PhCrosshair, PhArrowRight, PhCaretUpDown, PhTrash } from '@phosphor-icons/vue'
+import { PhX, PhClockCounterClockwise, PhCheck, PhArrowDown, PhArrowUp, PhLightning, PhCrosshair, PhCaretUpDown, PhTrash } from '@phosphor-icons/vue'
 import Multiselect from '@vueform/multiselect'
 
 const {
@@ -163,7 +163,7 @@ watch(() => draft.transaction_type, type => {
     draft.paid_by_type = 'person'
     draft.paid_by_uid = user.value?.uid || memberOptions.value[0]?.uid || ''
   }
-  if (modalOpen.value && type) focusElement('#expense-name')
+  if (modalOpen.value && type && !draft.id) focusElement('#expense-name')
 })
 watch(() => quickTemplateEditorOpen.value, isOpen => {
   if (isOpen) focusElement('.quick-template-title input')
@@ -180,7 +180,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
     <section class="modal movement-modal">
       <header>
         <div class="movement-modal-title">
-          <h2 id="expense-title" tabindex="-1" data-initial-focus class="eyebrow modal-title">
+          <h2 id="expense-title" tabindex="-1" data-initial-focus class="modal-title">
             {{ quickExpenseMode ? 'Gasto rápido' : quickTemplatePromptOpen ? quickTemplatePrompt.title : quickTemplateEditorOpen ? 'Configurar gasto rápido' : draft.id ? 'Editar movimiento' : draft.transaction_type ? (draft.transaction_type === 'income' ? 'Nuevo ingreso' : 'Nuevo gasto') : 'Nuevo movimiento' }}
           </h2>
           <button v-if="draft.id && !quickExpenseMode && !quickTemplateEditorOpen && !quickTemplatePromptOpen"
@@ -481,7 +481,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
                 </div>
                 <small v-if="draft.share_mode !== 'equal'" class="split-help">{{ draft.share_mode === 'percent' ? 'Los porcentajes deben sumar 100 %.' : 'Las cantidades deben sumar el importe total.' }}</small>
                 <p v-if="draft.share_mode !== 'equal'" id="expense-split-summary" class="split-summary" :class="{ invalid: Boolean(splitError) }" role="status">
-                  Asignado: {{ draft.share_mode === 'percent' ? `${Number.isFinite(splitTotal) ? splitTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'} % de 100 %` : `${money(splitTotal)} de ${money(splitTarget)}` }}.
+                  Asignado: {{ draft.share_mode === 'percent' ? (Number.isFinite(splitTotal) ? splitTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' % de 100 %' : 'Sin calcular') : money(splitTotal) + ' de ' + money(splitTarget) }}.
                   {{ splitError || 'Reparto completo.' }}
                 </p>
               </fieldset>
@@ -541,9 +541,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
         >
           <header class="expense-history-heading">
             <div>
-              <p class="eyebrow">
-                AUDITORÍA
-              </p><h2 id="expense-history-title" tabindex="-1">Historial de cambios</h2>
+              <h2 id="expense-history-title" tabindex="-1">Historial de cambios</h2>
             </div><button type="button"
                           class="icon-button"
                           aria-label="Cerrar historial"
@@ -568,7 +566,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
               </p>
               <dl v-if="historyChangeEntries(entry).length" class="expense-history-changes">
                 <div v-for="change in historyChangeEntries(entry)" :key="change.field">
-                  <dt>{{ change.label }}</dt><dd><span v-if="change.from !== null && change.from !== undefined" class="history-old-value">{{ historyValue(change.field, change.from) }}</span><PhArrowRight aria-hidden="true" v-if="change.from !== null && change.from !== undefined && change.to !== null && change.to !== undefined" :size="13" /><strong v-if="change.to !== null && change.to !== undefined">{{ historyValue(change.field, change.to) }}</strong><span v-if="change.from === null && change.to === null" class="muted">Sin valor</span></dd>
+                  <dt>{{ change.label }}</dt><dd><span v-if="change.from !== null && change.from !== undefined" class="history-old-value">{{ historyValue(change.field, change.from) }}</span><strong v-if="change.to !== null && change.to !== undefined">{{ historyValue(change.field, change.to) }}</strong><span v-if="change.from === null && change.to === null" class="muted">Sin valor</span></dd>
                 </div>
               </dl>
             </li>

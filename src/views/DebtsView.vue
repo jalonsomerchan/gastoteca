@@ -39,7 +39,7 @@ function clearSearch() {
 <template>
   <section class="page-heading debts-heading">
     <div>
-      <p class="eyebrow">CUENTAS ENTRE PERSONAS</p>
+
       <h1>Deudas</h1>
       <p>Consulta quién debe, a quién hay que pagar y el estado de cada deuda.</p>
     </div>

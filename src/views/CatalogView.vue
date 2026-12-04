@@ -37,7 +37,7 @@ function expenseSummary(item) {
 <template>
   <section class="page-heading catalog-heading">
     <div>
-      <p class="eyebrow">PERSONALIZA TU GRUPO</p>
+
       <h1>{{ isEstablishments ? 'Establecimientos' : 'Categorías' }}</h1>
       <p>Crea, renombra y elige un icono para reconocer cada {{ isEstablishments ? 'lugar' : 'categoría' }} de un vistazo.</p>
     </div>

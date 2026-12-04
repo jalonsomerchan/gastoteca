@@ -18,9 +18,7 @@ defineEmits(['cancel', 'confirm'])
     <section class="confirm-dialog"
     >
       <span class="danger-mark"><PhTrash aria-hidden="true" :size="25" /></span>
-      <p :id="titleId" class="eyebrow modal-title">
-        {{ title }}
-      </p>
+      <h2 :id="titleId" class="modal-title">{{ title }}</h2>
       <p :id="`${titleId}-description`"><slot /></p>
       <FormError :message="error" />
       <div>

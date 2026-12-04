@@ -26,6 +26,7 @@ html:has(.movement-dialog[open]), body:has(.movement-dialog[open]) {
   scrollbar-gutter: stable;
   scroll-padding-block: 1rem;
 }
+.movement-modal-editor > form { padding: 0 1.6rem 1.5rem; }
 .dialog-host .movement-modal > footer {
   position: static;
   flex: 0 0 auto;
@@ -48,5 +49,5 @@ html:has(.movement-dialog[open]), body:has(.movement-dialog[open]) {
   .dialog-host .movement-modal > footer {
     padding: .75rem max(1rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   }
-  .movement-modal form { padding: .5rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left)); }
+  .movement-modal-editor > form { padding: .5rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left)); }
 }

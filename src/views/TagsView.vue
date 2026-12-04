@@ -26,7 +26,7 @@ const { editorOpen, openEditor, closeEditor, submitEditor } = useDataEditor({
 <template>
   <section class="page-heading catalog-heading">
     <div>
-      <p class="eyebrow">ORGANIZA TUS MOVIMIENTOS</p>
+
       <h1>Etiquetas</h1>
       <p>Crea y renombra etiquetas para encontrar mejor tus gastos e ingresos.</p>
     </div>

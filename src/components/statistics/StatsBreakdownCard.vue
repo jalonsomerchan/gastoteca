@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { money } from '../../utils/formatters.js'
 
 const props = defineProps({
-  eyebrow: { type: String, required: true },
   title: { type: String, required: true },
   items: { type: Array, default: () => [] },
   limit: { type: Number, default: 8 },
@@ -19,7 +18,6 @@ const maxTotal = computed(() => props.items.reduce((max, item) => Math.max(max, 
   <article class="chart-card stats-breakdown-card">
     <div class="card-title">
       <div>
-        <p class="eyebrow">{{ eyebrow }}</p>
         <h2>{{ title }}</h2>
       </div>
     </div>
@@ -32,7 +30,7 @@ const maxTotal = computed(() => props.items.reduce((max, item) => Math.max(max, 
         </div>
       </button>
     </div>
-    <p v-else class="muted">Aún no hay datos.</p>
+    <p v-else class="muted">Añade movimientos en el periodo para ver el desglose.</p>
     <details v-if="items.length > limit" class="data-table-disclosure">
       <summary>Ver todos ({{ items.length }})</summary>
       <table class="data-table">

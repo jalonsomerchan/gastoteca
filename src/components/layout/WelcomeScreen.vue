@@ -14,9 +14,7 @@ const {
     <div class="welcome-art">
       <PhCoins aria-hidden="true" :size="64" weight="duotone" />
     </div>
-    <p class="eyebrow">
-      GASTOS COMPARTIDOS, SIN LÍOS
-    </p>
+
     <h1>Todo lo que gastáis.<br /><em>Claro para todos.</em></h1>
     <p>Guarda los gastos del grupo, reparte cada compra entre quien corresponda y entiende en qué se va el dinero.</p>
     <button class="primary big" :disabled="signingIn" @click="login">

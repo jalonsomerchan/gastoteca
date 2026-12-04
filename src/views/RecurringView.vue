@@ -38,18 +38,14 @@ const { editorOpen, openEditor, closeEditor, submitEditor } = useDataEditor({ re
 <template>
   <section class="page-heading">
     <div>
-      <p class="eyebrow">
-        AUTOMATIZACIONES DEL GRUPO
-      </p><h1>Gastos recurrentes</h1><p>Configura gastos e ingresos que se añadirán automáticamente cuando llegue su fecha.</p>
+      <h1>Gastos recurrentes</h1><p>Configura gastos e ingresos que se añadirán automáticamente cuando llegue su fecha.</p>
     </div>
     <button type="button" class="primary" :disabled="saving" @click="openEditor()"><PhPlus aria-hidden="true" :size="18" /> Nueva programación</button>
   </section>
   <section class="feature-panel feature-list-panel">
     <div class="feature-panel-heading">
       <div>
-        <p class="eyebrow">
-          PROGRAMACIONES
-        </p><h2>Movimientos automáticos</h2>
+        <h2>Movimientos automáticos</h2>
       </div><span class="feature-count">{{ group?.recurring?.length || 0 }}</span>
     </div>
     <DataSearch id="recurring-search" v-model="search" label="Buscar programaciones" placeholder="Buscar por nombre, categoría o lugar…" :count="filteredItems.length" :total="group?.recurring?.length || 0" />

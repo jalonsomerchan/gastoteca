@@ -46,9 +46,7 @@ async function confirmDeleteBudget() {
 <template>
   <section class="page-heading">
     <div>
-      <p class="eyebrow">
-        PLANIFICA EL MES
-      </p><h1>Presupuestos</h1><p>Define cuánto queréis gastar en cada categoría y sigue el avance del mes.</p>
+      <h1>Presupuestos</h1><p>Define cuánto queréis gastar en cada categoría y sigue el avance del mes.</p>
     </div>
     <button type="button" class="primary" :disabled="saving" @click="openEditor()"><PhPlus aria-hidden="true" :size="18" /> Nuevo presupuesto</button>
   </section>
@@ -66,9 +64,7 @@ async function confirmDeleteBudget() {
   <section class="feature-panel feature-list-panel budget-list-panel">
     <div class="feature-panel-heading">
       <div>
-        <p class="eyebrow">
-          SEGUIMIENTO MENSUAL
-        </p><h2>Uso por categoría</h2>
+        <h2>Uso por categoría</h2>
       </div><span class="feature-count">{{ group?.budgets?.length || 0 }}</span>
     </div>
     <DataSearch id="budget-search" v-model="search" label="Buscar presupuestos" placeholder="Buscar por categoría…" :count="filteredItems.length" :total="group?.budgets?.length || 0" />

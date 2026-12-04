@@ -1,6 +1,6 @@
 <script setup>
 import { useGastotecaContext } from '../composables/gastotecaContext.js'
-import { PhCheck, PhArrowRight, PhUsers, PhCloudArrowUp } from '@phosphor-icons/vue'
+import { PhCheck, PhUsers, PhCloudArrowUp } from '@phosphor-icons/vue'
 import SummarySettingsPanel from '../components/settings/SummarySettingsPanel.vue'
 import ApiSettingsPanel from '../components/settings/ApiSettingsPanel.vue'
 import { ref } from 'vue'
@@ -61,9 +61,7 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
 <template>
   <section class="page-heading">
     <div>
-      <p class="eyebrow">
-        TU EXPERIENCIA
-      </p><h1>Ajustes</h1><p>Configura tu cuenta y conecta tus atajos.</p>
+      <h1>Ajustes</h1><p>Configura tu cuenta y conecta tus atajos.</p>
     </div>
   </section>
   <nav class="settings-tabs" aria-label="Secciones de ajustes" role="tablist">
@@ -74,9 +72,7 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
     <form class="feature-panel feature-form settings-panel" aria-label="Preferencias de notificaciones de la aplicación" :aria-busy="notificationSaving" @submit.prevent="saveNotificationSettings">
       <div class="feature-panel-heading">
         <div>
-          <p class="eyebrow">
-            EN LA CAMPAÑITA
-          </p><h2>Notificaciones de la app</h2>
+          <h2>Notificaciones de la app</h2>
         </div>
       </div>
       <p class="feature-hint settings-intro">
@@ -97,9 +93,7 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
     <form class="feature-panel feature-form settings-panel" aria-label="Preferencias de Telegram" :aria-busy="telegramSaving || telegramTesting" @submit.prevent="saveTelegramSettings">
       <div class="feature-panel-heading">
         <div>
-          <p class="eyebrow">
-            AVISOS EXTERNOS
-          </p><h2>Telegram</h2>
+          <h2>Telegram</h2>
         </div><span class="settings-status" :class="{ connected: telegramConnected }">{{ telegramConnected ? 'Conectado' : telegramConfigured ? 'Sin conectar' : 'No disponible' }}</span>
       </div>
       <p v-if="!telegramConfigured" class="muted">
@@ -123,7 +117,7 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
              target="_blank"
              rel="noreferrer"
           >
-            Abrir Telegram para vincular <span class="sr-only">(se abre en otra pestaña)</span><PhArrowRight aria-hidden="true" :size="15" />
+            Vincular Telegram <span class="sr-only">(se abre en otra pestaña)</span>
           </a>
           <button v-if="!telegramConnected && telegramLinkUrl"
                   type="button"
@@ -164,7 +158,7 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
     <form class="feature-panel feature-form settings-backup-panel" aria-label="Copias de seguridad" :aria-busy="backupSaving || backupSending" @submit.prevent="saveBackupSettings">
       <div class="feature-panel-heading">
         <div>
-          <p class="eyebrow">TUS DATOS A SALVO</p><h2>Copias de seguridad</h2>
+          <h2>Copias de seguridad</h2>
         </div><PhCloudArrowUp aria-hidden="true" :size="26" />
       </div>
       <p class="feature-hint settings-intro">
@@ -240,9 +234,7 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
     <article class="feature-panel settings-account-panel">
       <div class="feature-panel-heading">
         <div>
-          <p class="eyebrow">
-            CUENTA Y GRUPO
-          </p><h2>Tu espacio</h2>
+          <h2>Tu espacio</h2>
         </div>
       </div>
       <div class="settings-account-row">

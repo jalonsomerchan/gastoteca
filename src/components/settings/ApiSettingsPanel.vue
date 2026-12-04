@@ -84,7 +84,7 @@ onMounted(loadKeys)
 <template>
   <section class="feature-panel api-settings-panel" aria-labelledby="api-settings-title" :aria-busy="busy">
     <div class="feature-panel-heading">
-      <div><p class="eyebrow">ATAJOS Y AUTOMATIZACIONES</p><h2 id="api-settings-title">API de La Gastoteca</h2></div>
+      <div><h2 id="api-settings-title">API de La Gastoteca</h2></div>
       <PhKey aria-hidden="true" :size="26" />
     </div>
     <p class="feature-hint settings-intro">Crea claves para registrar gastos desde Atajos de iPhone o cualquier herramienta que pueda hacer una petición HTTPS. Cada clave queda asociada a <strong>{{ group?.name || 'tu grupo actual' }}</strong> y solo permite crear gastos.</p>

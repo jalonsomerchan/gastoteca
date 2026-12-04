@@ -17,7 +17,7 @@ const emit = defineEmits(['close'])
     <section class="modal stats-expense-dialog">
       <header>
         <div>
-          <p class="eyebrow">GASTOS DEL DESGLOSE</p>
+
           <h2 id="stats-expenses-title" class="modal-title">{{ title }}</h2>
           <p v-if="!loading && !error" class="stats-expense-summary">
             {{ items.length }} {{ items.length === 1 ? 'gasto' : 'gastos' }} · {{ money(sumMoney(items.map(item => item.displayAmount))) }}
@@ -36,7 +36,7 @@ const emit = defineEmits(['close'])
             <tr v-for="item in items" :key="item.expense.id">
               <td>{{ dateLabel(item.expense.occurred_at) }}</td>
               <th scope="row">{{ item.expense.name || 'Sin título' }}<small v-if="item.isShare">Parte asignada</small></th>
-              <td>{{ item.expense.categoryLabel || item.expense.category || '—' }}</td>
+              <td>{{ item.expense.categoryLabel || item.expense.category || 'Sin categoría' }}</td>
               <td>{{ item.expense.place || 'Sin establecimiento' }}</td>
               <td>{{ money(item.displayAmount) }}</td>
             </tr>
@@ -47,7 +47,7 @@ const emit = defineEmits(['close'])
             <div>
               <strong>{{ item.expense.name || 'Sin título' }}</strong>
               <small>{{ dateLabel(item.expense.occurred_at) }}</small>
-              <small>{{ item.expense.categoryLabel || item.expense.category || '—' }} · {{ item.expense.place || 'Sin establecimiento' }}</small>
+              <small>{{ item.expense.categoryLabel || item.expense.category || 'Sin categoría' }} · {{ item.expense.place || 'Sin establecimiento' }}</small>
               <small v-if="item.isShare">Parte asignada</small>
             </div>
             <b>{{ money(item.displayAmount) }}</b>

@@ -193,7 +193,7 @@ async function saveBulkEdit() {
 <template>
   <section class="page-heading bulk-edit-heading">
     <div>
-      <p class="eyebrow">ORGANIZA TUS MOVIMIENTOS</p>
+
       <h1>Edición masiva</h1>
       <p>Selecciona varios movimientos y corrige categorías, etiquetas, ubicación, pagador o reparto de una sola vez.</p>
     </div>
@@ -247,7 +247,7 @@ async function saveBulkEdit() {
 
   <BaseDialog v-if="bulkEditOpen" labelled-by="bulk-edit-title" :busy="bulkSaving" @close="closeEditor">
     <section class="modal bulk-edit-modal">
-      <header><div><p class="eyebrow">EDICIÓN MASIVA</p><h2 id="bulk-edit-title">Editar {{ selectedCount }} movimientos</h2></div><button type="button" class="icon-button" aria-label="Cerrar diálogo" :disabled="bulkSaving" @click="closeEditor"><PhX aria-hidden="true" :size="21" /></button></header>
+      <header><div><h2 id="bulk-edit-title">Editar {{ selectedCount }} movimientos</h2></div><button type="button" class="icon-button" aria-label="Cerrar diálogo" :disabled="bulkSaving" @click="closeEditor"><PhX aria-hidden="true" :size="21" /></button></header>
       <form :aria-busy="bulkSaving" @submit.prevent="saveBulkEdit">
         <p class="bulk-modal-intro">Solo se modificarán los campos que elijas. El resto de datos se conserva.</p>
         <FormError :message="bulkError" />

@@ -4,7 +4,7 @@ import { useGastotecaContext } from '../../composables/gastotecaContext.js'
 import { PhX, PhMagnifyingGlass } from '@phosphor-icons/vue'
 
 const {
-  
+
   iconPickerOpen,
   iconPickerTarget,
   iconPickerSearch,
@@ -35,9 +35,8 @@ const {
     >
       <header class="icon-picker-header">
         <div>
-          <p id="icon-picker-title" tabindex="-1" data-initial-focus class="eyebrow modal-title">
-            Elige un icono
-          </p><p>Busca o explora una colección. Muchos iconos usan nombres en inglés: coffee, home o car.</p>
+          <h2 id="icon-picker-title" tabindex="-1" data-initial-focus class="modal-title">Elige un icono</h2>
+          <p>Busca o explora una colección. Muchos iconos usan nombres en inglés: coffee, home o car.</p>
         </div><button type="button"
                       class="icon-button"
                       aria-label="Cerrar selector de iconos"

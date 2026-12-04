@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { useGastotecaContext } from '../composables/gastotecaContext.js'
 import StatsBreakdownCard from '../components/statistics/StatsBreakdownCard.vue'
 import StatsExpenseDialog from '../components/statistics/StatsExpenseDialog.vue'
-import { PhChartDonut } from '@phosphor-icons/vue'
 import { getJson } from '../lib/api.js'
 import { madridDateTime } from '../domain/dates.js'
 import { localStatistics } from '../domain/offline.js'
@@ -230,9 +229,7 @@ function exportImage() {
 <template>
   <section class="page-heading">
     <div>
-      <p class="eyebrow">
-        UNA MIRADA AL CONJUNTO
-      </p><h1>Estadísticas</h1><p>Desglosa los gastos por categoría, nombre, establecimiento, persona y método de pago.</p>
+      <h1>Estadísticas</h1><p>Desglosa los gastos por categoría, nombre, establecimiento, persona y método de pago.</p>
     </div>
     <div class="stats-export-actions" aria-label="Exportar estadísticas">
       <button type="button" class="secondary" :disabled="filtering" @click="exportImage">Exportar imagen</button>
@@ -261,17 +258,15 @@ function exportImage() {
   </section>
   <section class="stats-overview" aria-label="Resumen de gastos">
     <article class="stats-overview-card"><span>Gasto total</span><strong>{{ money(stats.total) }}</strong><small>{{ stats.count }} {{ stats.count === 1 ? 'gasto registrado' : 'gastos registrados' }}</small></article>
-    <article class="stats-overview-card"><span>Este mes</span><strong>{{ money(stats.current_month_total || 0) }}</strong><small>Gasto del mes actual</small></article>
-    <article class="stats-overview-card"><span>Media por gasto</span><strong>{{ money(stats.average) }}</strong><small>Importe medio registrado</small></article>
+    <article class="stats-overview-card"><span>Gasto este mes</span><strong>{{ money(stats.current_month_total || 0) }}</strong></article>
+    <article class="stats-overview-card"><span>Importe medio por gasto</span><strong>{{ money(stats.average) }}</strong></article>
   </section>
   <section class="stats-grid">
     <article class="chart-card wide">
       <div class="card-title">
         <div>
-          <p class="eyebrow">
-            EVOLUCIÓN
-          </p><h2>Gasto por mes</h2>
-        </div><PhChartDonut aria-hidden="true" :size="27" />
+          <h2>Gasto por mes</h2>
+        </div>
       </div>
       <div v-if="stats.monthly.length" class="month-chart">
         <button v-for="item in stats.monthly" :key="item.month" type="button" class="month-column stats-month-button" @click="openBreakdown('month', item)">
@@ -288,39 +283,35 @@ function exportImage() {
     <article class="chart-card">
       <div class="card-title">
         <div>
-          <p class="eyebrow">
-            CATEGORÍAS
-          </p><h2>En qué gastáis</h2>
+          <h2>Gasto por categoría</h2>
         </div>
       </div>
       <div class="bar-list">
         <button v-for="item in stats.by_category" :key="item.category" type="button" class="bar-item stats-breakdown-button" @click="openBreakdown('category', item)">
           <span><iconify-icon aria-hidden="true" :icon="category(item.category).icon"></iconify-icon></span><div><p><strong>{{ category(item.category).label }}</strong><b>{{ money(item.total) }}</b></p><i><em :style="{ width: `${Number(item.total) / maxCategoryTotal * 100}%`, background: category(item.category).color }"></em></i></div>
         </button><p v-if="!stats.by_category.length" class="muted">
-          Aún no hay datos.
+          Añade movimientos en el periodo para ver el desglose.
         </p>
       </div>
     </article>
-    <StatsBreakdownCard eyebrow="NOMBRES" title="Gasto por título" :items="titleStats" dimension="title" @select="openBreakdown" />
-    <StatsBreakdownCard eyebrow="ESTABLECIMIENTOS" title="Dónde gastáis" :items="establishmentStats" dimension="establishment" @select="openBreakdown" />
+    <StatsBreakdownCard title="Gasto por título" :items="titleStats" dimension="title" @select="openBreakdown" />
+    <StatsBreakdownCard title="Gasto por establecimiento" :items="establishmentStats" dimension="establishment" @select="openBreakdown" />
     <article class="chart-card">
       <div class="card-title">
         <div>
-          <p class="eyebrow">
-            PERSONAS
-          </p><h2>Quién ha pagado</h2>
+          <h2>Gasto por persona pagadora</h2>
         </div>
       </div>
       <div class="member-stat">
         <button v-for="item in stats.by_member" :key="item.uid || 'all'" type="button" class="stats-member-button" @click="openBreakdown('member', item)">
           <span class="avatar">{{ item.uid ? memberLabel(item.uid).slice(0, 1).toUpperCase() : '∑' }}</span><p><strong>{{ item.uid ? memberLabel(item.uid) : 'Todo el grupo' }}</strong><small>{{ item.count }} gastos</small></p><b>{{ money(item.total) }}</b>
         </button><p v-if="!stats.by_member.length" class="muted">
-          Aún no hay datos.
+          Añade movimientos en el periodo para ver el desglose.
         </p>
       </div>
     </article>
-    <StatsBreakdownCard eyebrow="PERSONAS" title="Gasto asignado por persona" :items="participantStats" dimension="participant" @select="openBreakdown" />
-    <StatsBreakdownCard eyebrow="MÉTODOS DE PAGO" title="Cómo pagáis" :items="paymentMethodStats" dimension="payment_method" @select="openBreakdown" />
+    <StatsBreakdownCard title="Gasto asignado por persona" :items="participantStats" dimension="participant" @select="openBreakdown" />
+    <StatsBreakdownCard title="Gasto por método de pago" :items="paymentMethodStats" dimension="payment_method" @select="openBreakdown" />
   </section>
   <StatsExpenseDialog v-if="selectedBreakdown" :title="selectedBreakdown.item.label" :items="breakdownExpenses" :loading="breakdownLoading" :error="breakdownError" @close="closeBreakdown" />
 </template>

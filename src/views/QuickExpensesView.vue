@@ -84,7 +84,7 @@ async function confirmDelete() {
 <template>
   <section class="page-heading quick-expenses-heading">
     <div>
-      <p class="eyebrow">ATAJOS PARA AÑADIR GASTOS</p>
+
       <h1>Gastos rápidos</h1>
       <p>Crea plantillas para ti o compártelas con todo el grupo.</p>
     </div>
@@ -96,7 +96,7 @@ async function confirmDelete() {
   <section class="feature-panel quick-expenses-panel" aria-label="Plantillas de gastos rápidos" :aria-busy="saving">
     <div class="feature-panel-heading">
       <div>
-        <p class="eyebrow">DISPONIBLES AL AÑADIR UN GASTO</p>
+
         <h2>Plantillas disponibles</h2>
       </div>
       <span class="feature-count">{{ activeTemplateCount }} activas · {{ ownedQuickExpenseTemplates.length }}/12 propias</span>
