@@ -5,7 +5,6 @@ import { PhArrowLeft } from '@phosphor-icons/vue'
 const {
   router,
   settlements,
-  group,
   paymentMethodLabel,
   balanceSummary,
   netBalance,
