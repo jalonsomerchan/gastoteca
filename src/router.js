@@ -11,6 +11,7 @@ export default createRouter({
     { path: '/balance', name: 'balance', component: () => import('./views/BalanceView.vue') },
     { path: '/deudas', name: 'debts', component: () => import('./views/DebtsView.vue') },
     { path: '/estadisticas', name: 'stats', component: () => import('./views/StatisticsView.vue') },
+    { path: '/wrapped-2026', name: 'wrapped', component: () => import('./views/WrappedView.vue') },
     { path: '/presupuestos', name: 'budgets', component: () => import('./views/BudgetsView.vue') },
     { path: '/recurrentes', name: 'recurring', component: () => import('./views/RecurringView.vue') },
     { path: '/etiquetas', name: 'tags', component: () => import('./views/TagsView.vue') },

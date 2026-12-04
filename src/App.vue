@@ -17,7 +17,7 @@ import OfflineStatus from './components/layout/OfflineStatus.vue'
 
 const application = useGastoteca()
 provideGastoteca(application)
-const { loading, routeLoading, user, error, notice, dismissHeaderMenu, dismissSmartSelectOutside, routeLoadFailed, retryRouteLoad } = application
+const { loading, routeLoading, user, route, error, notice, dismissHeaderMenu, dismissSmartSelectOutside, routeLoadFailed, retryRouteLoad } = application
 const { pageTitle, pageBusy } = usePageAccessibility(application)
 const modalVisible = computed(() => application.modalOpen.value || application.dataEditorOpen.value || application.settlementTarget.value || application.iconPickerOpen.value || application.deleteTarget.value || application.tagDeleteTarget.value || application.recurringDeleteTarget.value)
 </script>
@@ -25,14 +25,14 @@ const modalVisible = computed(() => application.modalOpen.value || application.d
 <template>
   <div class="app-shell" @click="dismissHeaderMenu" @pointerdown.capture="dismissSmartSelectOutside">
     <a class="skip-link" href="#main-content" @click.prevent="focusElement('#main-content')">Saltar al contenido</a>
-    <AppHeader />
+    <AppHeader v-if="route.name !== 'wrapped'" />
 
     <main v-if="loading" id="main-content" class="loading-screen" tabindex="-1" aria-busy="true">
       <span class="loader" aria-hidden="true"></span><p role="status">Preparando tus gastos…</p>
     </main>
     <WelcomeScreen v-else-if="!user" />
-    <main v-else id="main-content" tabindex="-1" :aria-busy="pageBusy" :aria-label="pageTitle">
-      <OfflineStatus />
+    <main v-else id="main-content" tabindex="-1" :class="{ 'wrapped-app-main': route.name === 'wrapped' }" :aria-busy="pageBusy" :aria-label="pageTitle">
+      <OfflineStatus v-if="route.name !== 'wrapped'" />
       <div v-if="error && !modalVisible" class="page-error">
         <FormError :message="error" />
         <button v-if="routeLoadFailed" type="button" class="secondary" @click="retryRouteLoad">Volver a cargar</button>
@@ -43,7 +43,7 @@ const modalVisible = computed(() => application.modalOpen.value || application.d
       </div>
       <RouterView v-else />
     </main>
-    <div class="feedback-live" role="status" aria-live="polite" aria-atomic="true">
+    <div v-if="route.name !== 'wrapped'" class="feedback-live" role="status" aria-live="polite" aria-atomic="true">
       <div v-if="notice" class="toast">
         <PhCheck :size="18" weight="bold" aria-hidden="true" /> {{ notice }}
         <button type="button" class="icon-button" aria-label="Cerrar confirmación" @click="notice = ''"><PhX :size="18" /></button>

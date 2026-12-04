@@ -406,7 +406,7 @@ export function useGastoteca() {
       const requests = [getJson('gastoteca/group', authToken)]
       let quickTemplateRequestIndex = -1
 
-      if (routeName === 'expenses' || routeName === 'balance' || routeName === 'bulk-edit') {
+      if (routeName === 'expenses' || routeName === 'balance' || routeName === 'bulk-edit' || routeName === 'wrapped') {
         requests.push(getJson(routeName === 'expenses' ? 'gastoteca/expense_feed' : 'gastoteca/expenses', authToken))
       }
       if (routeName === 'expenses' || routeName === 'quick-expenses') {
@@ -431,7 +431,7 @@ export function useGastoteca() {
 
       group.value = groupData.group
       if (quickTemplateRequestIndex >= 0) quickExpenseTemplates.value = requestData[quickTemplateRequestIndex]?.templates || []
-      if (routeName === 'expenses' || routeName === 'balance' || routeName === 'bulk-edit') {
+      if (routeName === 'expenses' || routeName === 'balance' || routeName === 'bulk-edit' || routeName === 'wrapped') {
         expenses.value = pageData.expenses || []
         settlements.value = pageData.settlements || []
         pairBalances.value = Array.isArray(pageData.pair_balances) ? pageData.pair_balances : null

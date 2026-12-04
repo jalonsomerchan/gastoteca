@@ -1,4 +1,4 @@
-import { PhReceipt, PhChartDonut, PhWallet, PhLightning, PhTag, PhMapPin, PhUsers, PhGear, PhPencilSimple, PhFileArrowUp, PhHandshake } from '@phosphor-icons/vue'
+import { PhReceipt, PhChartDonut, PhWallet, PhLightning, PhTag, PhMapPin, PhUsers, PhGear, PhPencilSimple, PhFileArrowUp, PhHandshake, PhSparkle } from '@phosphor-icons/vue'
 
 export const navigationItems = [
   { route: 'expenses', label: 'Gastos', path: '/', icon: PhReceipt },
@@ -11,6 +11,7 @@ export const navigationItems = [
 ]
 
 export const moreNavigationItems = [
+  { route: 'wrapped', label: 'Wrapped 2026', path: '/wrapped-2026', icon: PhSparkle },
   { route: 'bulk-edit', label: 'Edición masiva', path: '/edicion-masiva', icon: PhPencilSimple },
   { route: 'quick-expenses', label: 'Gastos rápidos', path: '/gastos-rapidos', icon: PhLightning },
   { route: 'import', label: 'Importar gastos', path: '/importar', icon: PhFileArrowUp },
