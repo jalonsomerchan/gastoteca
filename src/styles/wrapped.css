@@ -39,6 +39,26 @@
   font-variant-numeric:tabular-nums;
 }
 .wrapped-page::-webkit-scrollbar { display:none; }
+.wrapped-close {
+  position:fixed;
+  z-index:20;
+  top:max(16px,env(safe-area-inset-top));
+  right:max(16px,env(safe-area-inset-right));
+  display:grid;
+  width:44px;
+  height:44px;
+  place-items:center;
+  padding:0;
+  color:var(--wrapped-paper);
+  background:#10231ecc;
+  border:1px solid #f4f1e83d;
+  border-radius:50%;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  backdrop-filter:blur(8px);
+}
+.wrapped-close:hover { background:#29483d; }
+.wrapped-close:focus-visible { outline:2px solid var(--wrapped-lime); outline-offset:3px; }
 
 .wrapped-cover,.wrapped-story,.wrapped-finale,.wrapped-part-intro {
   position:relative;
@@ -64,7 +84,7 @@
 }
 .wrapped-cover-top {
   position:absolute;
-  inset:24px max(24px,calc((100vw - 1120px)/2)) auto;
+  inset:24px max(76px,calc((100vw - 1120px)/2)) auto max(24px,calc((100vw - 1120px)/2));
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -396,7 +416,7 @@
 
 @media (max-width:620px) {
   .wrapped-cover { gap:20px; padding:32px 24px; }
-  .wrapped-cover-top { inset:20px 24px auto; }
+  .wrapped-cover-top { inset:20px 76px auto 24px; }
   .wrapped-brand,.wrapped-edition { font-size:13px; }
   .wrapped-cover h1 { font-size:clamp(52px,13vw,68px); }
   .wrapped-cover-copy { max-width:320px; font-size:16px; line-height:24px; }

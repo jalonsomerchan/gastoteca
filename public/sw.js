@@ -24,10 +24,14 @@ async function fetchWithTimeout(request) {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([
-    ...APP_SHELL,
-    ...BUILD_ASSETS.map(path => new URL(path, APP_SCOPE).toString()),
-  ])))
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME)
+    await cache.addAll([
+      ...APP_SHELL,
+      ...BUILD_ASSETS.map(path => new URL(path, APP_SCOPE).toString()),
+    ])
+    await self.skipWaiting()
+  })())
 })
 
 self.addEventListener('activate', (event) => {
