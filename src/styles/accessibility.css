@@ -116,12 +116,14 @@ input[type='checkbox'], input[type='radio'] { flex-shrink: 0; }
 .dialog-host .form-error { margin: 1rem 1.6rem; }
 .dialog-host .confirm-dialog .form-error { margin-inline: 0; }
 .dialog-host .modal footer { position: sticky; bottom: -1px; z-index: 2; flex-wrap: wrap; background: #fafaf7; padding-block: 1rem; }
-.dialog-host .modal footer.expense-form-footer { display: flex; flex-direction: column; align-items: stretch; gap: .6rem; }
-.dialog-host .modal footer.expense-form-footer .expense-save-confirm { width: 100%; }
-.dialog-host .modal footer .expense-form-footer-actions { display: flex; align-items: center; gap: .4rem; }
+.dialog-host .modal footer.expense-form-footer { display: flex; align-items: center; gap: .6rem; }
+.dialog-host .modal footer .expense-form-footer-actions { display: flex; flex: 1 1 auto; align-items: center; gap: .4rem; min-width: 0; }
+.dialog-host .modal footer .expense-save-actions { display: flex; flex: 1 1 auto; gap: .4rem; min-width: 0; }
 .dialog-host .modal footer.expense-form-footer .modal-delete { display: grid; flex: 0 0 44px; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: 0 auto 0 0; border-radius: 12px; }
 .dialog-host .modal footer.expense-form-footer .ghost { flex: 0 0 auto; padding-inline: .7rem; font-size: .875rem; white-space: nowrap; }
 .dialog-host .modal .expense-form-footer-actions .primary { flex: 1 1 auto; min-width: 0; padding-inline: .7rem; font-size: .875rem; white-space: nowrap; }
+.dialog-host .modal footer .expense-save-actions .primary { flex: 1 1 0; width: auto; min-width: 0; overflow: hidden; }
+.dialog-host .modal footer .expense-save-actions .expense-save-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dialog-host .modal>header, .icon-picker-header { align-items: center; gap: 1rem; }
 .dialog-host .modal-title { line-height: 1.2; }
 .dialog-host .icon-picker-modal { width: min(100%, 960px); }
@@ -151,6 +153,8 @@ input[type='checkbox'], input[type='radio'] { flex-shrink: 0; }
   .dialog-host .modal footer { gap: .5rem; padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
   .dialog-host .modal footer>button { flex: 1 1 auto; }
   .dialog-host .modal footer .expense-form-footer-actions>.modal-delete { flex-basis: 44px; margin-right: 0; }
+  .dialog-host .modal footer.expense-form-footer .expense-form-footer-actions { flex-wrap: nowrap; }
+  .dialog-host .modal footer.expense-form-footer .expense-save-actions { flex: 1 1 0; order: 0; }
   .dialog-host .form-error { margin-inline: 1rem; }
   .expense-card { grid-template-columns: 40px minmax(0, 1fr) auto; gap: .65rem; }
   .expense-card .expense-amount { grid-column: 3; grid-row: 1; align-self: start; text-align: right; white-space: nowrap; }

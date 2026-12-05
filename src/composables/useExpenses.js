@@ -95,7 +95,7 @@ export function useExpenses({
       transaction_type: expense.transaction_type || 'expense',
       amount: Number(expense.amount).toFixed(2),
       occurred_at: expense.occurred_at.replace(' ', 'T').slice(0, 16),
-      participant_uids: [...(expense.participant_uids || [])],
+      participant_uids: [...(expense.participant_uids || expense.participants?.map(participant => participant.uid) || [])],
       participant_shares: participantShares,
       share_mode: shareMode,
       tags: [...(expense.tags || [])],

@@ -44,7 +44,6 @@ function personalShare(expense) {
 const personalTotal = computed(() => yearExpenses.value.reduce((sum, expense) => sum + personalShare(expense), 0))
 const personalExpenseCount = computed(() => yearExpenses.value.filter(expense => personalShare(expense) > 0).length)
 const cobeeExpenses = computed(() => yearExpenses.value.filter(expense => expense.payment_method === 'cobee'))
-const personalCobeeExpenseCount = computed(() => cobeeExpenses.value.filter(expense => personalShare(expense) > 0).length)
 const personalCobeeSavings = computed(() => cobeeExpenses.value.reduce((sum, expense) => sum + personalShare(expense) * .3, 0))
 const groupCobeeSavings = computed(() => cobeeExpenses.value.reduce((sum, expense) => sum + Number(expense.amount || 0) * .3, 0))
 

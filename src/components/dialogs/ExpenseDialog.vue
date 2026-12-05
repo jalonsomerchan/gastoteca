@@ -363,11 +363,14 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
               </div>
             </fieldset>
             <template v-if="draft.transaction_type">
-              <aside v-if="draft.confirmation_pending" class="quick-edit-notice confirmation-needed-notice">
-                <PhClockCounterClockwise aria-hidden="true" :size="18" /><span><strong>Pendiente de confirmar</strong><small>Solo tú puedes verlo. Al confirmarlo, se compartirá con el grupo.</small></span>
-              </aside>
-              <aside v-if="draft.is_quick" class="quick-edit-notice">
-                <PhLightning aria-hidden="true" :size="18" weight="fill" /><span><strong>Gasto rápido pendiente</strong><small>El importe ya está guardado. Añade un nombre más descriptivo y los datos que quieras.</small></span>
+              <aside v-if="draft.confirmation_pending || draft.is_quick" class="quick-edit-notice" :class="{ 'confirmation-needed-notice': draft.confirmation_pending }">
+                <PhLightning v-if="draft.is_quick" aria-hidden="true" :size="18" weight="fill" /><PhClockCounterClockwise v-else aria-hidden="true" :size="18" />
+                <span>
+                  <strong>{{ draft.is_quick && draft.confirmation_pending ? 'Gasto rápido pendiente de confirmar' : draft.confirmation_pending ? 'Pendiente de confirmar' : 'Gasto rápido pendiente' }}</strong>
+                  <small v-if="draft.is_quick && draft.confirmation_pending">El importe ya está guardado. Completa los detalles que quieras; solo tú puedes verlo hasta que lo confirmes y se comparta con el grupo.</small>
+                  <small v-else-if="draft.confirmation_pending">Solo tú puedes verlo. Al confirmarlo, se compartirá con el grupo.</small>
+                  <small v-else>El importe ya está guardado. Añade un nombre más descriptivo y los datos que quieras.</small>
+                </span>
               </aside>
               <div class="form-grid">
                 <label class="full name-field">
@@ -462,10 +465,10 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
                 <div class="split-heading"><legend>{{ draft.transaction_type === 'income' ? 'Aplicar a' : 'Dividir' }}</legend><label class="split-mode-select"><span class="sr-only">Modo de reparto</span><select name="draft-share_mode" :value="draft.share_mode" aria-label="Modo de reparto" @change="setShareMode($event.target.value)"><option value="equal">Igualmente</option><option value="amount">Por cantidad</option><option value="percent">Por porcentaje</option></select><PhCaretUpDown aria-hidden="true" :size="18" /></label></div>
                 <p v-if="draft.transaction_type === 'income'" class="split-help">Puedes aplicar el ingreso a todo el grupo, incluida la persona que lo ingresa. La parte de otras personas reduce las deudas con ellas.</p>
                 <div class="split-members-card" role="group" :aria-label="`Personas a las que se aplica el movimiento de ${money(draft.amount)}`">
-                  <label v-for="member in memberOptions" :key="member.uid" class="split-member-row" :class="{ selected: participantSelected(member.uid) }">
-                    <input type="checkbox" :checked="participantSelected(member.uid)" :aria-label="`Incluir a ${member.name || member.email}`" @change="toggleParticipant(member.uid)" />
-                    <span class="split-check" aria-hidden="true"><PhCheck :size="16" weight="bold" /></span>
-                    <span class="split-member-name">{{ member.name || member.email }}<small v-if="member.uid === user?.uid">Tú</small></span>
+                  <div v-for="member in memberOptions" :key="member.uid" class="split-member-row" :class="{ selected: participantSelected(member.uid) }">
+                    <input :id="`expense-participant-${member.uid}`" type="checkbox" :checked="participantSelected(member.uid)" :aria-label="`Incluir a ${member.name || member.email}`" @change="toggleParticipant(member.uid)" />
+                    <label class="split-check" :for="`expense-participant-${member.uid}`" aria-hidden="true"><PhCheck :size="16" weight="bold" /></label>
+                    <label class="split-member-name" :for="`expense-participant-${member.uid}`">{{ member.name || member.email }}<small v-if="member.uid === user?.uid">Tú</small></label>
                     <span v-if="participantSelected(member.uid) && draft.share_mode === 'equal'" class="split-member-amount">{{ equalShare(member) }}</span>
                     <span v-else-if="participantSelected(member.uid)" class="money-input split-member-input">
                       <input v-model="draft.participant_shares[member.uid]" aria-describedby="expense-split-summary"
@@ -476,7 +479,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
                              :aria-label="`Parte de ${member.name || member.email}`"
                       /><b>{{ draft.share_mode === 'percent' ? '%' : '€' }}</b>
                     </span><span v-else class="split-member-muted">No participa</span>
-                  </label>
+                  </div>
                   <p v-if="!memberOptions.length" class="split-empty">Añade miembros al grupo para poder repartir este movimiento.</p>
                 </div>
                 <small v-if="draft.share_mode !== 'equal'" class="split-help">{{ draft.share_mode === 'percent' ? 'Los porcentajes deben sumar 100 %.' : 'Las cantidades deben sumar el importe total.' }}</small>
@@ -592,14 +595,6 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
         <button type="button" class="primary" :disabled="saving" @click="saveQuickExpenseTemplate"><PhCheck aria-hidden="true" :size="18" weight="bold" /> {{ saving ? 'Guardando…' : 'Guardar gasto rápido' }}</button>
       </footer>
       <footer v-else-if="draft.transaction_type" class="expense-form-footer">
-        <button v-if="draft.confirmation_pending && draft.created_by === user?.uid"
-                type="button"
-                class="primary expense-save-confirm"
-                :disabled="saving"
-                @click="saveExpense(true)"
-        >
-          <PhCheck aria-hidden="true" :size="18" weight="bold" /> {{ saving ? 'Guardando y confirmando…' : 'Guardar y confirmar' }}
-        </button>
         <div class="expense-form-footer-actions">
           <button v-if="draft.id"
                   type="button"
@@ -612,9 +607,18 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
             <PhTrash aria-hidden="true" :size="20" />
           </button><button type="button" class="ghost" :disabled="saving" @click="closeExpenseModal">
             Cancelar
-          </button><button type="submit" form="expense-form" class="primary" :disabled="saving">
-            <PhCheck aria-hidden="true" :size="18" weight="bold" /> {{ saving ? 'Guardando…' : 'Guardar' }}
-          </button>
+          </button><div class="expense-save-actions">
+            <button v-if="draft.confirmation_pending && draft.created_by === user?.uid"
+                    type="button"
+                    class="primary expense-save-confirm"
+                    :disabled="saving"
+                    @click="saveExpense(true)"
+            >
+              <PhCheck aria-hidden="true" :size="18" weight="bold" /><span class="expense-save-label">{{ saving ? 'Guardando…' : 'Confirmar y Guardar' }}</span>
+            </button><button type="submit" form="expense-form" class="primary" :disabled="saving">
+              <PhCheck aria-hidden="true" :size="18" weight="bold" /><span class="expense-save-label">{{ saving ? 'Guardando…' : 'Guardar' }}</span>
+            </button>
+          </div>
         </div>
       </footer>
     </section>

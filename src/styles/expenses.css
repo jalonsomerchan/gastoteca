@@ -69,13 +69,13 @@
 .split-mode-select select:focus { color:var(--green-dark); }
 .split-mode-select svg { position:absolute; right:.15rem; color:var(--muted); pointer-events:none; }
 .split-members-card { margin-top:.55rem; padding:0 .85rem; background:#fff; border:1px solid var(--line); border-radius:18px; box-shadow:0 5px 18px #23302808; }
-.split-member-row { position:relative; display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; gap:.65rem; min-height:64px; padding:.55rem 0; border-bottom:1px solid #edf0ed; cursor:pointer; }
+.split-member-row { position:relative; display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; gap:.65rem; min-height:64px; padding:.55rem 0; border-bottom:1px solid #edf0ed; }
 .split-member-row:last-child { border-bottom:0; }
 .split-member-row>input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
 .split-member-row:focus-within { outline:3px solid #2f6b5514; outline-offset:3px; border-radius:10px; }
-.split-check { display:grid; place-items:center; width:28px; height:28px; color:transparent; background:#eef2ef; border:1px solid #cbd7cf; border-radius:50%; transition:.16s ease; }
+.split-check { display:grid; place-items:center; width:28px; height:28px; color:transparent; background:#eef2ef; border:1px solid #cbd7cf; border-radius:50%; cursor:pointer; transition:.16s ease; }
 .split-member-row.selected .split-check { color:#fff; background:var(--green); border-color:var(--green); box-shadow:0 4px 10px #2f6b5530; }
-.split-member-name { min-width:0; overflow:hidden; color:var(--ink); font-size:.88rem; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.split-member-name { min-width:0; overflow:hidden; color:var(--ink); font-size:.88rem; font-weight:600; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
 .split-member-name small { display:inline-block; margin-left:.4rem; padding:.16rem .38rem; color:var(--green-dark); background:var(--soft); border-radius:999px; font-size:.58rem; font-weight:800; vertical-align:.1rem; }
 .split-member-amount { color:var(--ink); font-size:.9rem; font-weight:800; white-space:nowrap; }
 .split-member-input { width:116px; margin:0; }
