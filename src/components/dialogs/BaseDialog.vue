@@ -18,6 +18,13 @@ function fitVisibleViewport() {
     viewportStyle.value = undefined
     return
   }
+  // Keep the CSS dynamic viewport as the baseline. In iOS standalone PWAs,
+  // visualViewport can be shorter than the app surface even when no keyboard
+  // is open, which leaves an exposed strip below full-screen dialogs.
+  if (viewport.height >= window.innerHeight - 120) {
+    viewportStyle.value = undefined
+    return
+  }
   viewportStyle.value = { height: `${viewport.height}px`, top: `${viewport.offsetTop}px`, bottom: 'auto' }
 }
 
