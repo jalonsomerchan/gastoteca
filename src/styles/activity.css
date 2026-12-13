@@ -39,11 +39,7 @@
 }
 @media (max-width:760px) {
   .overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
-  .overview-grid .balance-summary-card { grid-column:1/-1 }
-  .overview-grid .desktop-overview-card { display:flex; padding:12px; justify-content:start; overflow-wrap:anywhere }
-  .overview-grid .desktop-overview-card span { font-size:.76rem }
-  .overview-grid .desktop-overview-card strong { font-size:clamp(16px,4.6vw,22px) }
-  .overview-grid .desktop-overview-card small { font-size:.73rem }
+  .overview-grid .balance-summary-card { grid-column:auto }
   .expense-list .expense-card { gap:8px; padding:12px 10px }
   .movement-dialog input:not([type=checkbox],[type=radio]),.movement-dialog textarea,.movement-dialog select { font-size:16px }
   .movement-dialog .movement-modal-body { overscroll-behavior:contain; scroll-padding-block:16px }

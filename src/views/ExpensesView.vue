@@ -143,7 +143,7 @@ function swipe(event, id) {
         <span>Total gastado</span>
         <strong>{{ money(totalExpenses) }}</strong>
       </article>
-      <button class="balance-card overview-card overview-card-neutral mobile-month-card" @click="router.push({name: 'stats', query: { period: 'current-month' }})">
+      <button class="balance-card balance-summary-card mobile-month-card" @click="router.push({name: 'stats'})">
         <span>Gastos de este mes</span>
         <strong>{{ money(currentMonthExpenses) }}</strong>
       </button>
