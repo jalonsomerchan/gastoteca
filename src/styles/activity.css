@@ -1,0 +1,94 @@
+.sync-light { width:8px; height:8px; flex:none; margin:0 6px; border-radius:50%; background:#469369 }
+.sync-light.waiting { background:#bf852c }
+.sync-light.disconnected { background:#c24d42 }
+.privacy-toggle[aria-pressed=true] { color:var(--green); background:var(--soft) }
+.overview-grid .overview-card { text-align:left; align-items:start }
+.overview-grid .overview-card strong { font-size:clamp(20px,2.2vw,29px) }
+.overview-grid .balance-summary-card { background:var(--soft); border-color:transparent }
+.overview-grid .balance-negative { background:#f9ebe4 }
+.month-note { padding:12px 16px; background:var(--paper); border:1px solid var(--line); border-radius:14px; margin:0 0 20px; font-size:.9rem; line-height:1.55 }
+.month-note summary,.month-note a,.quick-overlay a { color:var(--green); cursor:pointer; font-weight:650 }
+.choice-strip { display:flex; align-items:center; gap:7px; padding:5px 1px; overflow-x:auto; min-width:0; scrollbar-width:thin }
+.choice-strip button,.quick-overlay button { display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:none; font-size:.84rem; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:24px; padding:8px 14px; min-height:40px }
+.choice-strip button[aria-pressed=true],.choice-strip button:hover,.quick-overlay button:hover { color:white; background:#32664e; border-color:transparent }
+.category-shortcuts iconify-icon { font-size:18px }
+.day-line,.result-total { color:var(--muted); font-size:.82rem; font-variant-numeric:tabular-nums }
+.day-line { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:16px 3px 4px }
+.day-line time { font-size:.94rem; font-weight:650; color:var(--ink) }
+.day-line time::first-letter { text-transform:uppercase }
+.day-line span { text-align:right }
+.expense-list .expense-card { box-shadow:none; border-color:transparent; padding-block:14px; font-variant-numeric:tabular-nums }
+.expense-list .expense-card:hover { border-color:var(--green-focus) }
+.expense-card .expense-tag-list em { font-size:.72rem; color:var(--muted); background:var(--soft) }
+.expense-card .expense-amount { text-align:right; font-variant-numeric:tabular-nums }
+.floating-add { touch-action:manipulation; -webkit-touch-callout:none; user-select:none }
+.quick-overlay { position:fixed; inset:0; z-index:90; display:flex; align-items:end; justify-content:end; padding:16px 16px max(16px,env(safe-area-inset-bottom)); background:#0b211d55 }
+.quick-overlay section { width:min(340px,100%); background:var(--paper); padding:20px; border-radius:22px; display:grid; gap:10px; max-height:75dvh; overflow:auto }
+.movement-dialog #expense-form .main-amount { font-size:1.65rem; font-weight:650; height:58px; color:var(--green); font-variant-numeric:tabular-nums }
+.movement-dialog progress { width:100%; height:9px; accent-color:var(--green); display:block; margin-top:10px }
+.duplicate-note { padding:8px 16px; background:var(--cream); overflow-wrap:anywhere; max-height:15dvh; overflow:auto }
+.dialog-host .modal footer .expense-save-actions .primary .expense-save-label { white-space:normal; line-height:1.16; overflow-wrap:anywhere }
+.undo-link { color:inherit; border:none; background:none; text-decoration:underline; font-weight:bold; padding:8px }
+.skeleton { display:grid; gap:10px; width:min(620px,80vw) }
+.skeleton i { background:linear-gradient(100deg,var(--line),var(--paper),var(--line)); background-size:200%; height:64px; border-radius:12px }
+@media (prefers-reduced-motion:no-preference) {
+  .skeleton i { animation:sheen 1.5s linear infinite }
+  .page-enter,.expense-card,.toast,.quick-overlay section { animation:arrive .2s ease-out }
+  @keyframes sheen { to { background-position:200% } }
+  @keyframes arrive { from { opacity:0; translate:0 4px } }
+}
+@media (max-width:760px) {
+  .overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .overview-grid .balance-summary-card { grid-column:1/-1 }
+  .overview-grid .desktop-overview-card { display:flex; padding:12px; justify-content:start; overflow-wrap:anywhere }
+  .overview-grid .desktop-overview-card span { font-size:.76rem }
+  .overview-grid .desktop-overview-card strong { font-size:clamp(16px,4.6vw,22px) }
+  .overview-grid .desktop-overview-card small { font-size:.73rem }
+  .expense-list .expense-card { gap:8px; padding:12px 10px }
+  .movement-dialog input:not([type=checkbox],[type=radio]),.movement-dialog textarea,.movement-dialog select { font-size:16px }
+  .movement-dialog .movement-modal-body { overscroll-behavior:contain; scroll-padding-block:16px }
+  .topbar { padding-top:env(safe-area-inset-top) }
+  .expense-list { padding-bottom:env(safe-area-inset-bottom) }
+}
+@media (max-width:420px) {
+  .topbar .brand span,.topbar .account img { display:none }
+  .topbar .navigation-menu { margin-left:auto }
+  .topbar .privacy-toggle { width:38px }
+}
+@media (min-width:1100px) {
+  .overview-grid { grid-template-columns:1.2fr 1fr 1fr }
+  .expense-list .expense-card { padding-inline:22px }
+  .floating-add { right:max(32px,calc((100vw - 1376px)/2)) }
+}
+.private input[type=number]:not(:focus),.private input[inputmode=decimal]:not(:focus) { color:transparent!important; -webkit-text-fill-color:transparent; text-shadow:0 0 10px var(--ink) }
+html.dark {
+  color-scheme:dark; --ink:#ebf1ec; --muted:#b3c2b9; --paper:#202a26; --soft:#293d34;
+  --line:#3a4942; --green:#9edcb8; --green-dark:#b8e4cb; --cream:#473a2b; --terracotta:#ffab91;
+  background:#141c19; color:var(--ink)
+}
+.dark body,.dark .topbar { background:#141c19 }
+.dark :is(.modal,.modal>header,.modal footer,.expense-card,.balance-card,.chart-card,.group-card,.feature-panel,.filter-accordion,.navigation-panel,.notifications-panel,.quick-expenses-panel,.stats-overview-card,.bulk-table-panel,.data-table,.settings-tabs,.tag-entry,.split-members-card,.movement-modal-body,.multiselect,.multiselect-dropdown,.autocomplete-options,.money-input,.feature-list-item,.member-select,.choice-grid>label,.menu-trigger,.empty-state,.secondary,.ghost,input,textarea,select) {
+  background-color:var(--paper)!important; color:var(--ink)!important; border-color:var(--line)!important
+}
+.dark :is(.primary,.floating-add,.toast,.multiselect-option.is-selected) { background:#336b51!important; color:#fff!important }
+.dark :is(.expense-main strong,.expense-people strong,.expense-amount,.modal-title,.modal label,.modal legend,.navigation-panel a,.brand,.page-heading h1,.expense-list-heading h1,.icon-button,.split-member,.balance-card strong,.feature-panel h2,.feature-panel h3) { color:var(--ink) }
+.dark :is(.expense-main>span,.expense-people,.balance-card>span,.modal small,.brand small,.page-heading p) { color:var(--muted) }
+.dark :is(.expense-card:hover,.balance-summary-card,.navigation-panel a:hover,.choice-grid>label.selected,.multiselect-option.is-pointed,.frequent-names button,.split-summary,.settings-tabs button,.data-table th) { background:var(--soft)!important; color:var(--ink)!important }
+.dark .balance-negative { background:#432e28!important }
+.dark .expense-amount.income,.dark .expense-amount.paid-by-current { color:var(--green) }
+.movement-row { min-width:0 }
+.movement-row .day-line { margin-bottom:8px }
+.duplicate-note summary { cursor:pointer; font-weight:600 }
+.feedback-live .toast { top:auto; bottom:calc(18px + env(safe-area-inset-bottom)); width:max-content }
+@media (prefers-reduced-motion:no-preference) {
+  .movement-leave-active,.movement-move { transition:opacity .16s ease, transform .2s ease }
+  .movement-leave-to { opacity:0; transform:translateX(-10px) }
+}
+@media (min-width:761px) and (max-width:900px) {
+  .overview-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .overview-grid .desktop-overview-card { display:flex }
+}
+.favorite-toggle { display:inline-flex; gap:5px; align-items:center; justify-self:start; background:none; color:var(--muted); font-size:.8rem; border:none; padding:8px 0 }
+.favorite-toggle[aria-pressed=true] { color:var(--green); font-weight:650 }
+.dialog-host.quick-overlay[open] { align-items:end; justify-content:end; background:transparent }
+.quick-overlay::backdrop { background:#0b211d55 }

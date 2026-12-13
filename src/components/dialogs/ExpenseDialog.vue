@@ -9,10 +9,11 @@ import BaseDialog from './BaseDialog.vue'
 import { normalizeName } from '../../utils/formatters.js'
 import { syncTypedOption } from '../../utils/selects.js'
 import { useGastotecaContext } from '../../composables/gastotecaContext.js'
-import { PhX, PhClockCounterClockwise, PhCheck, PhArrowDown, PhArrowUp, PhLightning, PhCrosshair, PhCaretUpDown, PhTrash } from '@phosphor-icons/vue'
+import { PhCopy, PhX, PhClockCounterClockwise, PhCheck, PhArrowDown, PhArrowUp, PhLightning, PhCrosshair, PhCaretUpDown, PhTrash } from '@phosphor-icons/vue'
 import Multiselect from '@vueform/multiselect'
 
 const {
+  quickDuplicate, duplicate, recovered, resumeDraft, discardDraft, duplicateExpense, expenses, categories,
   saving,
   error,
   user,
@@ -86,6 +87,12 @@ const activeQuickExpenseTemplates = computed(() => quickExpenseTemplates.value
   .map(item => item.template))
 const splitValues = computed(() => splitMembers.value.map((member, index) => shareValue(member, index)))
 const splitTotal = computed(() => sumMoney(splitValues.value))
+const popular = computed(() => {
+  const counts = new Map()
+  for (const e of expenses.value) if ((e.transaction_type || 'expense') === draft.transaction_type)
+    counts.set(e.category, (counts.get(e.category) || 0) + 1)
+  return [...categories.value].sort((a,b) => (counts.get(b.id)||0) - (counts.get(a.id)||0)).slice(0,5)
+})
 const splitTarget = computed(() => draft.share_mode === 'percent' ? 100 : Number(draft.amount) || 0)
 const splitError = computed(() => splitValidation(splitValues.value, draft.share_mode === 'percent' ? 100 : draft.amount, draft.share_mode === 'percent'))
 const payerChoice = computed({
@@ -183,6 +190,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
           <h2 id="expense-title" tabindex="-1" data-initial-focus class="modal-title">
             {{ quickExpenseMode ? 'Gasto rápido' : quickTemplatePromptOpen ? quickTemplatePrompt.title : quickTemplateEditorOpen ? 'Configurar gasto rápido' : draft.id ? 'Editar movimiento' : draft.transaction_type ? (draft.transaction_type === 'income' ? 'Nuevo ingreso' : 'Nuevo gasto') : 'Nuevo movimiento' }}
           </h2>
+          <button v-if="draft.id && !historyOpen" type="button" class="icon-button" title="Duplicar movimiento" aria-label="Duplicar movimiento" :disabled="saving" @click="duplicateExpense(expenses.find(e => e.id === draft.id) || draft)"><PhCopy :size="20" /></button>
           <button v-if="draft.id && !quickExpenseMode && !quickTemplateEditorOpen && !quickTemplatePromptOpen"
                   id="expense-history-toggle" type="button" class="icon-button movement-history-toggle"
                   :aria-label="historyOpen ? 'Volver al movimiento' : 'Ver historial'"
@@ -198,6 +206,9 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
       </header>
       <div ref="modalBody" class="movement-modal-body">
         <FormError :message="error" />
+        <div v-if="recovered && !draft.transaction_type && !quickExpenseMode && !quickTemplateEditorOpen" class="choice-strip">
+          <button @click="resumeDraft">Recuperar borrador</button><button @click="discardDraft">Descartar</button>
+        </div>
         <div v-show="!historyOpen" class="movement-modal-editor">
           <form id="quick-expense-form" :aria-busy="saving" v-if="quickExpenseMode" @submit.prevent="saveQuickExpense">
             <div class="quick-entry">
@@ -390,7 +401,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
                 </label>
                 <label class="full">
                   <span>Importe *</span><div class="money-input">
-                    <input v-model="draft.amount"
+                    <input class="main-amount" v-model="draft.amount"
                            type="number"
                            inputmode="decimal"
                            enterkeyhint="done"
@@ -402,6 +413,9 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
                     /><b>€</b>
                   </div>
                 </label>
+                <div class="full choice-strip category-shortcuts">
+                  <button v-for="c in popular" :key="c.id" type="button" :aria-pressed="draft.category === c.id" @click="draft.category = c.id"><iconify-icon :icon="c.icon" />{{ c.label }}</button>
+                </div>
                 <label :class="{ full: draft.transaction_type === 'income' }"><span id="expense-category-label">Categoría</span><Multiselect id="expense-category-select" v-model="draft.category"
                                                           class="smart-select"
                                                           :options="categoryOptions"
@@ -482,6 +496,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
                   </div>
                   <p v-if="!memberOptions.length" class="split-empty">Añade miembros al grupo para poder repartir este movimiento.</p>
                 </div>
+                <progress v-if="draft.share_mode !== 'equal'" aria-label="Reparto asignado" :max="splitTarget || 1" :value="splitTotal || 0"></progress>
                 <small v-if="draft.share_mode !== 'equal'" class="split-help">{{ draft.share_mode === 'percent' ? 'Los porcentajes deben sumar 100 %.' : 'Las cantidades deben sumar el importe total.' }}</small>
                 <p v-if="draft.share_mode !== 'equal'" id="expense-split-summary" class="split-summary" :class="{ invalid: Boolean(splitError) }" role="status">
                   Asignado: {{ draft.share_mode === 'percent' ? (Number.isFinite(splitTotal) ? splitTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' % de 100 %' : 'Sin calcular') : money(splitTotal) + ' de ' + money(splitTarget) }}.
@@ -576,6 +591,14 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
           </ol>
         </section>
       </div>
+      <small v-if="quickDuplicate" class="duplicate-note" role="status">Ya hay un gasto rápido de {{ money(quickDuplicate.amount) }} · {{ dateLabel(quickDuplicate.occurred_at) }}</small>
+      <div v-if="duplicate && !historyOpen && !quickExpenseMode && !quickTemplateEditorOpen" class="duplicate-note" role="status">
+        <details><summary>Posible duplicado · Ver movimiento</summary>
+          {{ duplicate.name }} · {{ money(duplicate.amount) }} · {{ dateLabel(duplicate.occurred_at) }}
+          <span v-if="duplicate.place"> · {{ duplicate.place }}</span>
+          <span v-if="duplicate.details"> · {{ duplicate.details }}</span>
+        </details>
+      </div>
       <footer v-if="historyOpen">
         <button type="button" class="secondary" @click="toggleHistory">Volver al movimiento</button>
       </footer>
@@ -583,7 +606,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
         <button type="button" class="ghost" @click="quickExpenseMode = false; focusElement('#expense-title')" :disabled="saving">
           Volver
         </button><button type="submit" form="quick-expense-form" class="primary" :disabled="saving">
-          <PhCheck aria-hidden="true" :size="18" weight="bold" /> {{ saving ? 'Guardando…' : 'Guardar gasto' }}
+          <PhCheck aria-hidden="true" :size="18" weight="bold" /> {{ saving ? 'Guardando…' : quickDuplicate ? 'Guardar igualmente' : 'Guardar gasto' }}
         </button>
       </footer>
       <footer v-else-if="quickTemplatePromptOpen">
@@ -616,7 +639,7 @@ watch(() => quickTemplatePromptOpen.value, isOpen => {
             >
               <PhCheck aria-hidden="true" :size="18" weight="bold" /><span class="expense-save-label">{{ saving ? 'Guardando…' : 'Confirmar y Guardar' }}</span>
             </button><button type="submit" form="expense-form" class="primary" :disabled="saving">
-              <PhCheck aria-hidden="true" :size="18" weight="bold" /><span class="expense-save-label">{{ saving ? 'Guardando…' : 'Guardar' }}</span>
+              <PhCheck aria-hidden="true" :size="18" weight="bold" /><span class="expense-save-label">{{ saving ? 'Guardando…' : duplicate ? 'Guardar igualmente' : Number(draft.amount) > 0 ? 'Guardar ' + (draft.transaction_type === 'income' ? 'ingreso' : 'gasto') + ' · ' + money(draft.amount) : 'Guardar' }}</span>
             </button>
           </div>
         </div>

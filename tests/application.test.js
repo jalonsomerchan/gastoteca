@@ -1005,3 +1005,65 @@ test('Bankinter importer maps movement rows and keeps income direction', () => {
   assert.equal(movements[0].balance, 2206.06)
   assert.equal(movements[1].transaction_type, 'income')
 })
+
+test('copies exclude pending flags, reset date and preserve splits and independent tags', () => {
+  const editor = expenseEditor()
+  editor.openExpense({ ...expense, confirmation_pending:true })
+  editor.duplicateExpense({ ...expense, confirmation_pending:true, tags:['Viaje'] })
+  assert.equal(editor.draft.id, '')
+  assert.ok(!editor.draft.confirmation_pending)
+  assert.deepEqual(editor.draft.tags, ['Viaje'])
+  assert.deepEqual(editor.draft.participant_shares, { alice:'15.00', bob:'15.00' })
+  assert.equal(editor.draft.occurred_at, editor.emptyDraft().occurred_at)
+})
+
+test('undo restores the saved movement once, using a fresh id only after deletion', async t => {
+  const requests = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const body = JSON.parse(options.body)
+    requests.push(body)
+    return { ok:true, json:async () => ({ data:{ expenses:url.endsWith('delete_expense') ? [] : [{ ...expense, ...body }], stats:{} } }) }
+  })
+  for (const removed of [true,false]) {
+    const editor = expenseEditor()
+    if (removed) {
+      editor.deleteTarget.value = {id:1}
+      await editor.removeExpense()
+    } else {
+      editor.openExpense(expense)
+      editor.draft.name = 'Otro nombre'
+      await editor.saveExpense()
+    }
+    assert.ok(editor.undoAvailable.value)
+    await editor.undoExpense()
+    assert.equal(requests.at(-1).id, removed ? '' : 1)
+    assert.equal(requests.at(-1).name, expense.name)
+    assert.equal(requests.at(-1).amount, 30)
+    assert.equal(editor.undoAvailable.value, false)
+    await editor.undoExpense()
+  }
+  assert.equal(requests.length,4)
+})
+
+test('draft recovery survives a remount but stays scoped to the current group', async t => {
+  const storage = new Map()
+  const previous = globalThis.localStorage
+  globalThis.localStorage = { getItem:key => storage.get(key), setItem:(key,value) => storage.set(key,value), removeItem:key => storage.delete(key) }
+  t.after(() => { if (previous) globalThis.localStorage = previous; else delete globalThis.localStorage })
+  const first = expenseEditor()
+  first.group.value.id = 7
+  first.openExpense()
+  Object.assign(first.draft,{transaction_type:'expense', amount:'42.05', name:'Pendiente'})
+  await Promise.resolve()
+  const second = expenseEditor()
+  second.group.value.id = 8
+  second.openExpense()
+  assert.equal(second.recovered.value,null)
+  second.group.value.id = 7
+  second.openExpense()
+  second.resumeDraft()
+  assert.equal(second.draft.amount,'42.05')
+  assert.equal(second.draft.name,'Pendiente')
+  second.closeExpenseModal()
+  assert.equal(storage.size,0)
+})

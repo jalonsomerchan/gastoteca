@@ -28,7 +28,7 @@ const modalVisible = computed(() => application.modalOpen.value || application.d
     <AppHeader v-if="route.name !== 'wrapped'" />
 
     <main v-if="loading" id="main-content" class="loading-screen" tabindex="-1" aria-busy="true">
-      <span class="loader" aria-hidden="true"></span><p role="status">Preparando tus gastos…</p>
+      <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div><p role="status">Preparando tus gastos…</p>
     </main>
     <WelcomeScreen v-else-if="!user" />
     <main v-else id="main-content" tabindex="-1" :class="{ 'wrapped-app-main': route.name === 'wrapped' }" :aria-busy="pageBusy" :aria-label="pageTitle">
@@ -39,13 +39,14 @@ const modalVisible = computed(() => application.modalOpen.value || application.d
         <button type="button" class="ghost" @click="error = ''">Cerrar aviso</button>
       </div>
       <div v-if="routeLoading" class="loading-screen" role="status">
-        <span class="loader" aria-hidden="true"></span><p>Cargando {{ pageTitle.toLocaleLowerCase('es') }}…</p>
+        <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div><p>Cargando {{ pageTitle.toLocaleLowerCase('es') }}…</p>
       </div>
-      <RouterView v-else />
+      <RouterView v-else v-slot="{ Component }"><div class="page-enter"><component :is="Component" /></div></RouterView>
     </main>
     <div v-if="route.name !== 'wrapped'" class="feedback-live" role="status" aria-live="polite" aria-atomic="true">
       <div v-if="notice" class="toast">
         <PhCheck :size="18" weight="bold" aria-hidden="true" /> {{ notice }}
+        <button v-if="application.undoAvailable.value && /^(Gasto|Ingreso) (actualizado|eliminado)\.$/.test(notice)" class="undo-link" :disabled="application.saving.value" @click="application.undoExpense">Deshacer</button>
         <button type="button" class="icon-button" aria-label="Cerrar confirmación" @click="notice = ''"><PhX :size="18" /></button>
       </div>
     </div>

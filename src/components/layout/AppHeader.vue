@@ -2,10 +2,11 @@
 import { RouterLink } from 'vue-router'
 import { useGastotecaContext } from '../../composables/gastotecaContext.js'
 import { ref } from 'vue'
-import { PhList, PhBell, PhCheck, PhSignOut, PhDotsThree, PhCaretDown } from '@phosphor-icons/vue'
+import { privateMode } from '../../composables/display.js'
+import { PhEye, PhEyeSlash, PhList, PhBell, PhCheck, PhSignOut, PhDotsThree, PhCaretDown } from '@phosphor-icons/vue'
 
 const {
-  signOut,
+  signOut, offline,
   route,
   brandIconUrl,
   menuOpen,
@@ -104,6 +105,12 @@ function handleBrandClick(event) {
         </div>
       </nav>
     </div>
+    <button v-if="user" class="icon-button privacy-toggle" :aria-pressed="privateMode" :title="privateMode ? 'Mostrar importes' : 'Ocultar importes'" :aria-label="privateMode ? 'Mostrar importes' : 'Ocultar importes'" @click="privateMode = !privateMode">
+      <component :is="privateMode ? PhEyeSlash : PhEye" :size="21" />
+    </button>
+    <span v-if="user" class="sync-light" role="status" :class="{ waiting: offline.pending || offline.syncing, disconnected: offline.offline || offline.serverUnavailable || offline.syncError || offline.storageError }">
+      <span class="sr-only">{{ offline.offline || offline.serverUnavailable ? 'Sin conexión' : offline.syncError || offline.storageError ? 'Error de sincronización' : offline.syncing ? 'Sincronizando' : offline.pending ? 'Cambios pendientes' : 'Sin cambios pendientes' }}</span>
+    </span>
     <div v-if="user" class="notification-center" @click.stop>
       <button
         type="button"
@@ -143,7 +150,7 @@ function handleBrandClick(event) {
           >
             <button type="button" class="notification-open" @click="openNotification(notification)">
               <span class="notification-unread-dot" :class="{ visible: !notification.read_at }"></span>
-              <span class="notification-copy"><strong>{{ notification.title }}</strong><span>{{ notification.body }}</span><time>{{ notificationDateLabel(notification.created_at) }}</time></span>
+              <span class="notification-copy"><strong>{{ privateMode ? 'Notificación' : notification.title }}</strong><span v-if="!privateMode">{{ notification.body }}</span><time>{{ notificationDateLabel(notification.created_at) }}</time></span>
             </button>
             <button v-if="!notification.read_at"
                     type="button"

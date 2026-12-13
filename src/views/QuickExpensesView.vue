@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { PhArrowDown, PhArrowUp, PhLightning, PhPencilSimple, PhPlus, PhMagnifyingGlass } from '@phosphor-icons/vue'
+import { useQuickFavorites } from '../composables/useQuickFavorites.js'
+import { PhStar, PhArrowDown, PhArrowUp, PhLightning, PhPencilSimple, PhPlus, PhMagnifyingGlass } from '@phosphor-icons/vue'
 import ConfirmDialog from '../components/dialogs/ConfirmDialog.vue'
 import FormError from '../components/forms/FormError.vue'
 import { useGastotecaContext } from '../composables/gastotecaContext.js'
@@ -20,6 +21,7 @@ const {
   deleteQuickExpenseTemplate,
 } = useGastotecaContext()
 
+const { isFavorite, toggleFavorite } = useQuickFavorites()
 const deletingTemplate = ref(null)
 const orderedTemplates = computed(() => quickExpenseTemplates.value
   .map((template, index) => ({ template, index, order: template.sort_order === undefined ? index : Number(template.sort_order) }))
@@ -113,6 +115,9 @@ async function confirmDelete() {
         <span class="quick-template-management-icon"><iconify-icon aria-hidden="true" :icon="template.icon || 'mdi:lightning-bolt-outline'"></iconify-icon></span>
         <div class="quick-template-management-copy">
           <strong>{{ template.title }}</strong>
+          <button type="button" class="favorite-toggle" :aria-pressed="isFavorite(template)" :aria-label="'Favorito · ' + template.title" @click="toggleFavorite(template)">
+            <PhStar :weight="isFavorite(template) ? 'fill' : 'regular'" :size="17" /> Favorito
+          </button>
           <small>{{ templateFields(template) }}</small>
           <small>{{ template.visibility === 'group' ? 'Todo el grupo' : 'Solo para mí' }}<template v-if="!canEditQuickExpenseTemplate(template)"> · Creado por {{ memberLabel(template.created_by) }}</template></small>
         </div>

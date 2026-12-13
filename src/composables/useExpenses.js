@@ -1,9 +1,10 @@
+import { possibleDuplicate } from '../domain/activity.js'
 import { allocateUnits, toCents } from '../domain/money.js'
 import { isPositiveAmount, splitValidation, equalShareCents } from '../domain/validation.js'
 import { postJson } from '../lib/api.js'
 import { historyFieldLabels, paymentMethodLabel } from '../domain/catalogs.js'
 import { money, dateLabel, normalizeName } from '../utils/formatters.js'
-import { computed, nextTick } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 function hasEqualParticipantShares(expense) {
   const participants = expense.participants || []
@@ -74,7 +75,27 @@ export function useExpenses({
     return false
   }
 
+  const duplicate = computed(() => possibleDuplicate(expenses.value, draft))
+  const recovered = ref(null)
+  const draftKey = computed(() => 'gastoteca.draft.' + group.value?.id + '.' + currentMember.value?.uid)
+  function discardDraft() {
+    recovered.value = null
+    try { localStorage.removeItem(draftKey.value) } catch { /* Storage unavailable */ }
+  }
+  function resumeDraft() {
+    Object.assign(draft, editableFields(recovered.value))
+    recovered.value = null
+  }
+  watch(draft, () => {
+    if (!modalOpen.value || !currentMember.value?.uid || draft.id || recovered.value || quickExpenseMode.value ||
+        quickTemplateEditorOpen.value || quickTemplatePromptOpen.value || !draft.transaction_type) return
+    try { localStorage.setItem(draftKey.value, JSON.stringify(editableFields(draft))) } catch { /* Storage unavailable */ }
+  })
   function openExpense(expense = null) {
+    recovered.value = null
+    if (!expense && currentMember.value?.uid) {
+      try { recovered.value = JSON.parse(localStorage.getItem(draftKey.value)) } catch { /* No draft */ }
+    }
     error.value = ''
     expenseHistoryForId.value = 0
     expenseHistoryEntries.value = []
@@ -90,7 +111,9 @@ export function useExpenses({
         : hasEqualParticipantShares(expense) ? 'equal' : 'amount'
       : 'equal'
     const participantShares = expense ? participantSharesForDraft(expense, shareMode) : {}
-    Object.assign(draft, emptyDraft(), expense ? {
+    const defaults = emptyDraft()
+    for (const key of Object.keys(draft)) if (!(key in defaults)) delete draft[key]
+    Object.assign(draft, defaults, expense ? {
       ...expense,
       transaction_type: expense.transaction_type || 'expense',
       amount: Number(expense.amount).toFixed(2),
@@ -110,7 +133,62 @@ export function useExpenses({
     locationStatus.value = ''
   }
 
+  function editableFields(row) {
+    return Object.fromEntries(Object.keys(emptyDraft()).filter(k => k in row).map(k => [k, row[k]]))
+  }
+
+  function duplicateExpense(row) {
+    const copy = editableFields(row)
+    openExpense({ ...copy, id: '', occurred_at: emptyDraft().occurred_at, is_quick: false,
+      participants: row.participants })
+    delete draft.participants
+  }
+
+  const undoAvailable = ref(false)
+  let undo, timer
+  function remember(row, removed = false) {
+    clearTimeout(timer)
+    undo = null
+    undoAvailable.value = false
+    if (!row || row.confirmation_pending || row.offline_pending) return
+    const snapshot = JSON.parse(JSON.stringify(row))
+    undo = { snapshot, removed, owner: currentMember.value?.uid, groupId: group.value?.id,
+      after: JSON.stringify(expenses.value.find(r => r.id === row.id)) }
+    undoAvailable.value = true
+    timer = setTimeout(() => { undo = null; undoAvailable.value = false }, 8000)
+    timer.unref?.()
+  }
+
+  async function undoExpense() {
+    if (!undo || saving.value) return
+    const { snapshot, removed, owner, groupId, after } = undo
+    remember(null)
+    if (owner !== currentMember.value?.uid || groupId !== group.value?.id ||
+        after !== JSON.stringify(expenses.value.find(r => r.id === snapshot.id))) {
+      error.value = 'El movimiento ha cambiado. Revisa el listado antes de continuar.'
+      return
+    }
+    saving.value = true
+    try {
+      const mode = snapshot.share_mode || (hasEqualParticipantShares(snapshot) ? 'equal' : 'amount')
+      const data = await postJson('gastoteca/save_expense', await freshToken(true), {
+        ...editableFields(snapshot), id: removed ? '' : snapshot.id, recurrence: 'none',
+        occurred_at: snapshot.occurred_at.replace(' ', 'T'), share_mode: mode,
+        participant_uids: snapshot.participant_uids || snapshot.participants?.map(p => p.uid) || [],
+        participant_shares: participantSharesForDraft(snapshot, mode),
+      })
+      expenses.value = data.expenses
+      stats.value = data.stats
+      settlements.value = data.settlements || settlements.value
+      pairBalances.value = data.pair_balances || null
+      if (data.group) group.value = data.group
+      flash(removed ? 'Movimiento recuperado como nuevo.' : 'Cambios deshechos.')
+    } catch (reason) { error.value = reason.message }
+    finally { saving.value = false }
+  }
+
   function closeExpenseModal() {
+    if (modalOpen.value && !draft.id && !recovered.value && !quickTemplateEditorOpen.value && !quickExpenseMode.value) discardDraft()
     modalOpen.value = false
     quickExpenseMode.value = false
     quickTemplateEditorOpen.value = false
@@ -361,6 +439,7 @@ export function useExpenses({
       quickTemplatePromptOpen.value = true
       return
     }
+    if (duplicate.value) { quickTemplatePromptOpen.value = false; return }
     await saveExpense()
   }
 
@@ -382,8 +461,13 @@ export function useExpenses({
       draft.paid_by_type = quickTemplatePrompt.paid_by_type === 'all' ? 'all' : 'person'
       draft.paid_by_uid = draft.paid_by_type === 'all' ? '' : quickTemplatePrompt.paid_by_uid
     }
+    if (duplicate.value) { quickTemplatePromptOpen.value = false; return }
     await saveExpense()
   }
+
+  const quickDuplicate = computed(() => quickExpenseMode.value && possibleDuplicate(expenses.value, {
+    name: 'Gasto rápido', amount: quickAmount.value, transaction_type: 'expense', occurred_at: emptyDraft().occurred_at,
+  }))
 
   async function saveQuickExpense() {
     if (saving.value) return
@@ -558,6 +642,7 @@ export function useExpenses({
       } else {
         closeExpenseModal()
         const movement = draft.transaction_type === 'income' ? 'Ingreso' : 'Gasto'
+        remember(original)
         flash(draft.id ? `${movement} actualizado.` : `${movement} añadido.`)
       }
     } catch (reason) {
@@ -571,6 +656,7 @@ export function useExpenses({
     if (saving.value) return
     const target = deleteTarget.value
     if (!target) return
+    const original = expenses.value.find(r => r.id === target.id)
     const movement = target.transaction_type === 'income' ? 'Ingreso' : 'Gasto'
     saving.value = true
     try {
@@ -581,6 +667,7 @@ export function useExpenses({
       pairBalances.value = Array.isArray(data.pair_balances) ? data.pair_balances : null
       deleteTarget.value = null
       closeExpenseModal()
+      remember(original, true)
       flash(`${movement} eliminado.`)
     } catch (reason) {
       error.value = reason.message
@@ -589,5 +676,5 @@ export function useExpenses({
     }
   }
 
-  return { openExpense, closeExpenseModal, loadExpenseHistory, historyChangeEntries, historyValue, startQuickExpense, saveQuickExpense, ownedQuickExpenseTemplates, canEditQuickExpenseTemplate, openQuickTemplateEditor, saveQuickExpenseTemplate, saveQuickExpenseTemplates, cancelQuickTemplateEditor, applyQuickExpenseTemplate, saveQuickExpenseTemplatePrompt, deleteQuickExpenseTemplate, selectFrequentName, setShareMode, shareValue, addDraftTag, saveExpense, removeExpense }
+  return { quickDuplicate, duplicate, recovered, resumeDraft, discardDraft, duplicateExpense, undoExpense, undoAvailable, openExpense, closeExpenseModal, loadExpenseHistory, historyChangeEntries, historyValue, startQuickExpense, saveQuickExpense, ownedQuickExpenseTemplates, canEditQuickExpenseTemplate, openQuickTemplateEditor, saveQuickExpenseTemplate, saveQuickExpenseTemplates, cancelQuickTemplateEditor, applyQuickExpenseTemplate, saveQuickExpenseTemplatePrompt, deleteQuickExpenseTemplate, selectFrequentName, setShareMode, shareValue, addDraftTag, saveExpense, removeExpense }
 }

@@ -95,7 +95,7 @@ export function createGastotecaState() {
   const summaryPeriod = ref('weekly')
   const summarySaving = ref(false)
   const summarySending = ref('')
-  const filters = reactive({ search: '', category: '', from: '', to: '' })
+  const filters = reactive({ search: '', category: '', from: '', to: '', kind: '' })
   const filtersOpen = ref(false)
   const visibleExpenseCount = ref(20)
   const loadMoreSentinel = ref(null)

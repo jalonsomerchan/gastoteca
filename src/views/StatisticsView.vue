@@ -1,14 +1,14 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useGastotecaContext } from '../composables/gastotecaContext.js'
 import StatsBreakdownCard from '../components/statistics/StatsBreakdownCard.vue'
 import StatsExpenseDialog from '../components/statistics/StatsExpenseDialog.vue'
 import { getJson } from '../lib/api.js'
-import { madridDateTime } from '../domain/dates.js'
+import { madridDateTime, recentMonthRange } from '../domain/dates.js'
 import { localStatistics } from '../domain/offline.js'
 
 const {
-  stats: globalStats,
+  route, stats: globalStats,
   expenses,
   group,
   category,
@@ -97,6 +97,18 @@ function applyPreset() {
   toDate.value = range?.to || ''
   refreshStats()
 }
+
+onMounted(() => {
+  if (route.query.period === 'last-month') {
+    datePreset.value = 'last-month'
+    applyPreset()
+  } else if (route.query.period === 'recent') {
+    const range = recentMonthRange()
+    fromDate.value = range.from.slice(0,10)
+    toDate.value = range.to.slice(0,10)
+    applyCustomRange()
+  }
+})
 
 function applyCustomRange() {
   datePreset.value = 'custom'

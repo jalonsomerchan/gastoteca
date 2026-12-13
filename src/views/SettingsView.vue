@@ -1,4 +1,5 @@
 <script setup>
+import { theme } from '../composables/display.js'
 import { useGastotecaContext } from '../composables/gastotecaContext.js'
 import { PhCheck, PhUsers, PhCloudArrowUp } from '@phosphor-icons/vue'
 import SummarySettingsPanel from '../components/settings/SummarySettingsPanel.vue'
@@ -69,6 +70,10 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
     <button id="settings-tab-api" type="button" role="tab" :aria-selected="activeTab === 'api'" aria-controls="settings-api" :tabindex="activeTab === 'api' ? 0 : -1" @click="activeTab = 'api'" @keydown="moveSettingsTab">API</button>
   </nav>
   <section v-if="activeTab === 'general'" id="settings-general" class="settings-layout" role="tabpanel" aria-labelledby="settings-tab-general">
+    <section class="feature-panel settings-panel">
+      <h2>Apariencia</h2>
+      <div class="choice-strip"><button v-for="mode in ['Sistema','Claro','Oscuro']" :key="mode" :aria-pressed="theme === mode" @click="theme = mode">{{ mode }}</button></div>
+    </section>
     <form class="feature-panel feature-form settings-panel" aria-label="Preferencias de notificaciones de la aplicación" :aria-busy="notificationSaving" @submit.prevent="saveNotificationSettings">
       <div class="feature-panel-heading">
         <div>

@@ -122,6 +122,9 @@ export function useGastoteca() {
 
   const filteredExpenses = computed(() => expenses.value.filter((expense) => {
     const term = filters.search.trim().toLowerCase()
+    if (filters.kind === 'mine' && (expense.paid_by_type === 'all' || expense.paid_by_uid !== user.value?.uid || expense.transaction_type === 'income')) return false
+    if (filters.kind === 'pending' && !expense.confirmation_pending && !expense.is_quick) return false
+    if (filters.kind === 'income' && expense.transaction_type !== 'income') return false
     return (!term || `${expense.name} ${expense.details || ''} ${expense.place} ${expense.city || ''} ${(expense.tags || []).join(' ')}`.toLowerCase().includes(term)) &&
       (!filters.category || expense.category === filters.category) &&
       (!filters.from || expense.occurred_at.slice(0, 10) >= filters.from) &&
@@ -133,6 +136,7 @@ export function useGastoteca() {
     const newExpenses = filteredExpenses.value.filter((expense) => !expense.offline_pending && newlySeenIds.has(expense.id))
     const previouslySeenExpenses = filteredExpenses.value.filter((expense) => !expense.offline_pending && !newlySeenIds.has(expense.id))
     return [...newExpenses, ...previouslySeenExpenses.slice(0, visibleExpenseCount.value)]
+      .sort((a,b) => b.occurred_at.localeCompare(a.occurred_at))
   })
   const hasMoreExpenses = computed(() => {
     const newlySeenIds = new Set(newExpenseIds.value)
@@ -147,7 +151,7 @@ export function useGastoteca() {
   }
 
   function clearFilters() {
-    Object.assign(filters, { search: '', category: '', from: '', to: '' })
+    Object.assign(filters, { search: '', category: '', from: '', to: '', kind: '' })
   }
   const {
     categories,
@@ -207,6 +211,7 @@ export function useGastoteca() {
     router,
   })
   const {
+    quickDuplicate, duplicate, recovered, resumeDraft, discardDraft, duplicateExpense, undoExpense, undoAvailable,
     openExpense,
     closeExpenseModal,
     loadExpenseHistory,
@@ -473,7 +478,13 @@ export function useGastoteca() {
     }
   }
 
-  watch(() => route.name, () => {
+  let listPosition = 0
+  watch(user, () => { listPosition = 0 })
+  watch(routeLoading, busy => {
+    if (!busy && route.name === 'expenses' && listPosition) window.scrollTo({ top: listPosition, behavior: 'instant' })
+  }, { flush: 'post' })
+  watch(() => route.name, (_, previous) => {
+    if (previous === 'expenses') listPosition = window.scrollY
     menuOpen.value = false
     notificationsOpen.value = false
     error.value = ''
@@ -518,7 +529,7 @@ export function useGastoteca() {
     members.forEach((member, index) => { draft.participant_shares[member.uid] = (values[index] / 100).toFixed(2) })
   })
 
-  watch(() => [filters.search, filters.category, filters.from, filters.to], () => { visibleExpenseCount.value = 20 })
+  watch(() => [filters.search, filters.category, filters.from, filters.to, filters.kind], () => { visibleExpenseCount.value = 20 })
 
   watch(loadMoreSentinel, (element) => {
     expenseObserver?.disconnect()
@@ -810,6 +821,7 @@ export function useGastoteca() {
     markAllNotificationsRead,
     openNotification,
     login,
+    quickDuplicate, duplicate, recovered, resumeDraft, discardDraft, duplicateExpense, undoExpense, undoAvailable,
     openExpense,
     closeExpenseModal,
     loadExpenseHistory,

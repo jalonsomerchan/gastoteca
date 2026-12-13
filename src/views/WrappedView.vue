@@ -1,4 +1,5 @@
 <script setup>
+import { privateMode } from '../composables/display.js'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useGastotecaContext } from '../composables/gastotecaContext.js'
 import { useRouter } from 'vue-router'
@@ -13,7 +14,7 @@ let stepObserver
 const wrappedCurrency = new Intl.NumberFormat('es-ES', {
   style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0,
 })
-const wrappedMoney = value => wrappedCurrency.format(Number(value || 0))
+const wrappedMoney = value => privateMode.value ? '•••• €' : wrappedCurrency.format(Number(value || 0))
 const monthNames = Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(new Date(year, index, 1)))
 const now = new Date()
 const completedMonthCount = year < now.getFullYear() ? 12 : year === now.getFullYear() ? now.getMonth() : 0

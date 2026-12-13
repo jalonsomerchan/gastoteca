@@ -1,7 +1,9 @@
+import { privateMode } from '../composables/display.js'
 export const normalizeName = (value) => value.trim().toLocaleLowerCase('es-ES')
 
 const currencyFormat = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
 export const money = (value) => {
+  if (privateMode.value) return '•••• €'
   const amount = Number(value ?? 0)
   return Number.isFinite(amount) ? currencyFormat.format(Math.abs(amount) < 0.005 ? 0 : amount) : '—'
 }
