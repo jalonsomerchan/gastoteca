@@ -1,6 +1,7 @@
 <script setup>
 import { useGastotecaContext } from '../../composables/gastotecaContext.js'
 import { PhCoins, PhGoogleLogo } from '@phosphor-icons/vue'
+import AnalyticsPreference from '../settings/AnalyticsPreference.vue'
 
 const {
   signingIn,
@@ -20,6 +21,7 @@ const {
     <button class="primary big" :disabled="signingIn" @click="login">
       <PhGoogleLogo aria-hidden="true" :size="20" weight="bold" /> {{ signingIn ? 'Conectando…' : 'Continuar con Google' }}
     </button>
+    <details class="welcome-analytics"><summary>Estadísticas anónimas y privacidad</summary><AnalyticsPreference /></details>
     <p v-if="error" class="inline-error" role="alert">
       {{ error }}
     </p>

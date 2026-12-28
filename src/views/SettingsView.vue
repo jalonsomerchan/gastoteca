@@ -4,6 +4,7 @@ import { useGastotecaContext } from '../composables/gastotecaContext.js'
 import { PhCheck, PhUsers, PhCloudArrowUp } from '@phosphor-icons/vue'
 import SummarySettingsPanel from '../components/settings/SummarySettingsPanel.vue'
 import ApiSettingsPanel from '../components/settings/ApiSettingsPanel.vue'
+import AnalyticsPreference from '../components/settings/AnalyticsPreference.vue'
 import { ref } from 'vue'
 
 const activeTab = ref('general')
@@ -73,6 +74,10 @@ const backupDate = value => new Intl.DateTimeFormat('es-ES', {
     <section class="feature-panel settings-panel">
       <h2>Apariencia</h2>
       <div class="choice-strip"><button v-for="mode in ['Sistema','Claro','Oscuro']" :key="mode" :aria-pressed="theme === mode" @click="theme = mode">{{ mode }}</button></div>
+    </section>
+    <section class="feature-panel settings-panel" aria-label="Privacidad y estadísticas">
+      <h2>Privacidad y estadísticas</h2>
+      <AnalyticsPreference />
     </section>
     <form class="feature-panel feature-form settings-panel" aria-label="Preferencias de notificaciones de la aplicación" :aria-busy="notificationSaving" @submit.prevent="saveNotificationSettings">
       <div class="feature-panel-heading">

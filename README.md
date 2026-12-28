@@ -178,3 +178,7 @@ Establecimientos, categorías, etiquetas, presupuestos y recurrentes se crean y 
 La gestión de datos se ha comprobado con 61 pruebas automáticas, lint y build, además de una revisión en el navegador integrado con datos ficticios a 390 y 1280 px de ancho: búsqueda, cancelación, errores, guardado, foco, selector de iconos anidado y ausencia de desbordamiento horizontal.
 
 Verificación de esta mejora: 39 pruebas automáticas, lint y build; comprobación manual en el navegador integrado con datos ficticios a 390 px de ancho de apertura, tabulación, Escape, restauración de foco, confirmación anidada y selectores. Las diez rutas se prueban también mediante renderizado con datos y vacías. No equivale a una certificación WCAG ni a una prueba completa con lector de pantalla.
+
+## Estadísticas anónimas de uso
+
+La integración independiente con AlonApi envía exclusivamente `game_slug: gastoteca` y `event: page_view`, una vez por documento visible en `https://gastoteca.alon.one`. Nunca recoge rutas, consultas, información financiera, sesión de Firebase, datos de cuenta, identidad, archivos, importes, categorías ni actividad de las funciones. AlonApi agrega familias generales de navegador y dispositivo sin guardar direcciones IP ni User-Agent originales. El envío no incluye cookies o credenciales ni se reintenta o encola si falla. Respeta DNT y GPC; la preferencia local se puede desactivar en la pantalla de bienvenida o en Ajustes → General → Privacidad y estadísticas. La preferencia no contiene ningún identificador y se conserva solo en el navegador.

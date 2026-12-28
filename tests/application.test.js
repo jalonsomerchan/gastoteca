@@ -1067,3 +1067,13 @@ test('draft recovery survives a remount but stays scoped to the current group', 
   second.closeExpenseModal()
   assert.equal(storage.size,0)
 })
+
+test('analytics disclosure and opt-out are available before login and in settings', async () => {
+  const welcome = await renderComponent('/src/components/layout/WelcomeScreen.vue', 'welcome', app => { app.user.value = null })
+  const settings = await renderComponent('/src/views/SettingsView.vue', 'settings')
+  for (const html of [welcome, settings]) {
+    assert.match(html, /Compartir estadísticas anónimas de uso/)
+    assert.match(html, /No enviamos gastos, importes/)
+    assert.match(html, /type="checkbox"/)
+  }
+})
